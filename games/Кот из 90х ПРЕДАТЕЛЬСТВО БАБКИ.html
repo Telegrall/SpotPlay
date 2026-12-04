@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>🐱 Кот из 90-х: ПРЕДАТЕЛЬСТВО БАБКИ</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+  html,body{height:100%;width:100%;background:#050508;font-family:'Courier New',monospace;overflow:hidden;position:fixed;overscroll-behavior:none;touch-action:none}
+  body{display:flex;justify-content:center;align-items:center;background-image:repeating-linear-gradient(45deg,#050508,#050508 10px,#0a0a12 10px,#0a0a12 20px)}
+  
+  .game{position:relative;background:#0a0a12;overflow:hidden;width:100vw;height:100vh;display:flex;flex-direction:column;box-shadow:inset 0 0 100px #000;}
+  canvas{display:block;flex:1;width:100%;height:100%;cursor:crosshair;image-rendering:auto;touch-action:none;filter:contrast(1.1) saturate(1.2)}
+  
+  .vhs-overlay{position:absolute;inset:0;pointer-events:none;z-index:8;background:linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));background-size:100% 2px, 3px 100%;}
+  .crt-overlay{position:absolute;inset:0;pointer-events:none;z-index:9;background:radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.6) 100%);box-shadow:inset 0 0 100px rgba(0,0,0,0.8);}
+  
+  .hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-weight:bold;font-size:18px;z-index:5;}
+  .hud-left { display:flex; flex-direction:column; gap:6px; }
+  .hud-right { display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+  
+  .hp-bar{display:flex;gap:4px;background:rgba(0,0,0,0.8);padding:5px 10px;border:2px solid #ff2a2a;border-radius:4px;box-shadow:0 0 15px #ff2a2a88, inset 0 0 10px #ff2a2a44}
+  .hp-seg{width:22px;height:16px;background:#ff2a2a;box-shadow:0 0 10px #ff2a2a;transition:all .2s;clip-path:polygon(10% 0, 100% 0, 90% 100%, 0% 100%)}
+  .hp-seg.empty{background:#2a1a1a;box-shadow:none}
+  .score{background:rgba(0,0,0,0.8);padding:5px 14px;border:2px solid #00ffcc;color:#00ffcc;text-shadow:0 0 10px #00ffcc;border-radius:4px;font-size:16px;box-shadow:0 0 15px #00ffcc44}
+  .wave-info {background:rgba(0,0,0,0.8);padding:5px 14px;border:2px solid #ffcc00;color:#ffcc00;border-radius:4px;font-size:14px;box-shadow:0 0 15px #ffcc0044;}
+  .progress-bar {width:120px;height:6px;background:#1a1a1a;border-radius:3px;margin-top:4px;overflow:hidden;}
+  .progress-fill { height:100%; background:#ff2a2a; width:0%; transition:width .1s; box-shadow:0 0 10px #ff2a2a; }
+
+  .msg{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:rgba(5,5,10,.95);color:#fff;text-align:center;padding:20px;z-index:10;overflow-y:auto;backdrop-filter:blur(5px);}
+  .msg h1{font-size:clamp(24px,6vw,48px);color:#ff2a2a;text-shadow:0 0 20px #ff2a2a, 0 0 40px #ff2a2a;margin-bottom:16px;letter-spacing:2px;animation:flicker 1.5s infinite;font-family:'Courier New',monospace}
+  @keyframes flicker{0%,100%{opacity:1;text-shadow:0 0 20px #ff2a2a, 0 0 40px #ff2a2a}50%{opacity:.8;text-shadow:0 0 10px #ff2a2a, 0 0 20px #ff2a2a}}
+  .msg p{font-size:clamp(12px,3vw,16px);color:#aaa;margin-bottom:24px;line-height:1.8;max-width:90%}
+  .msg button{background:#ff2a2a;color:#fff;border:none;border-bottom:5px solid #7a0000;padding:14px 40px;font-size:clamp(14px,3.5vw,18px);font-weight:bold;font-family:inherit;letter-spacing:2px;cursor:pointer;box-shadow:0 6px 0 #7a0000,0 10px 20px #000, 0 0 20px #ff2a2a88;transition:.06s;touch-action:manipulation;margin:6px;border-radius:6px;position:relative;overflow:hidden}
+  .msg button:active{transform:translateY(5px);box-shadow:0 1px 0 #7a0000, 0 0 10px #ff2a2a88}
+  
+  .hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;color:#555;font-size:11px;pointer-events:none;letter-spacing:.5px;z-index:4}
+  
+  .mobile-controls{display:none;position:absolute;inset:auto 0 0 0;padding:12px 16px;z-index:7;pointer-events:none;justify-content:space-between;align-items:flex-end;padding-bottom:max(16px, env(safe-area-inset-bottom));}
+  .mc-btn{pointer-events:auto;width:65px;height:65px;border-radius:50%;background:rgba(20,20,30,0.85);border:2px solid rgba(255,255,255,0.2);color:#fff;font-size:28px;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:manipulation;font-family:inherit;font-weight:bold;transition:transform .06s,background .1s;margin:4px;box-shadow:0 4px 15px rgba(0,0,0,0.8), inset 0 0 10px rgba(255,255,255,0.1);}
+  .mc-btn:active{transform:scale(0.9);background:rgba(255,200,80,0.4)}
+  .mc-btn.attack{background:rgba(255,50,50,0.9);border-color:rgba(255,100,100,0.6);width:85px;height:85px;box-shadow:0 0 25px #ff2a2a88, inset 0 0 20px #ff2a2a44;font-size:38px}
+  .mc-btn.dash{background:rgba(50,220,100,0.8);border-color:rgba(150,255,150,0.5);width:60px;height:60px;font-size:24px;box-shadow:0 0 15px #00ffcc88, inset 0 0 10px #00ffcc44}
+  .mc-group{display:flex;align-items:flex-end;gap:4px}
+  
+  @media (pointer:coarse) { .mobile-controls{display:flex} .hint{display:none} .msg p{line-height:1.6} }
+  @media (max-width:500px) {
+    .hud{top:8px;left:8px;right:8px;font-size:14px}
+    .hp-seg{width:16px;height:12px}
+    .score{padding:3px 10px}
+    .wave-info{padding:3px 10px;font-size:12px}
+    .progress-bar{width:80px}
+    .mobile-controls{padding:8px 10px}
+    .mc-btn{width:56px;height:56px;font-size:24px}
+    .mc-btn.attack{width:72px;height:72px;font-size:30px}
+    .mc-btn.dash{width:50px;height:50px;font-size:20px}
+  }
+  @media (orientation:landscape) and (max-height:500px) {
+    .hud{font-size:12px;top:4px}
+    .hp-seg{width:14px;height:10px}
+    .mobile-controls{padding:6px 12px}
+    .mc-btn{width:52px;height:52px;font-size:22px}
+    .mc-btn.attack{width:62px;height:62px;font-size:26px}
+    .mc-btn.dash{width:46px;height:46px;font-size:18px}
+  }
+  
+  .rotate-overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,0.92);z-index:50;justify-content:center;align-items:center;flex-direction:column;color:#fff;text-align:center;padding:20px;cursor:pointer;}
+  .rotate-overlay.active{display:flex}
+  .rotate-overlay .phone{font-size:80px;animation:rotatePhone 2s infinite;margin-bottom:20px}
+  @keyframes rotatePhone{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+  .rotate-overlay h2{color:#ffcc00;margin-bottom:10px;font-size:clamp(16px,4vw,22px)}
+  .rotate-overlay p{color:#888;font-size:clamp(11px,2.5vw,14px)}
+  .rotate-overlay .close-hint{margin-top:24px;color:#00ffcc;font-weight:bold;animation:pulse 1.5s infinite;font-size:clamp(12px,3vw,15px)}
+  @keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+  .dialogue-overlay{
+    position:absolute;inset:0;z-index:15;
+    display:none;flex-direction:column;
+    background:linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.85) 60%, rgba(0,0,0,0.95) 100%);
+    padding:20px;
+    pointer-events:none;
+    backdrop-filter:blur(2px);
+  }
+  .dialogue-overlay.active{display:flex; pointer-events:auto;}
+  .dialogue-content{
+    position:absolute;bottom:0;left:0;right:0;
+    padding:20px;
+    display:flex;gap:16px;align-items:flex-end;
+    padding-bottom:max(20px, env(safe-area-inset-bottom));
+  }
+  .dialogue-portrait{
+    flex-shrink:0;
+    width:140px;height:180px;
+    background:linear-gradient(180deg, #2a1a3a, #0a0a12);
+    border:3px solid #aa44ff;
+    border-radius:12px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 0 40px #aa44ff88, inset 0 0 20px #aa44ff44;
+  }
+  .dialogue-portrait canvas{
+    position:absolute;inset:0;width:100%;height:100%;
+  }
+  .dialogue-text-wrap{
+    flex:1;
+    background:rgba(10,10,20,0.95);
+    border:3px solid #aa44ff;
+    border-radius:12px;
+    padding:16px;
+    min-height:180px;
+    display:flex;flex-direction:column;
+    box-shadow:0 0 40px #aa44ff44, inset 0 0 20px #aa44ff22;
+    max-width:900px;
+    position:relative;
+  }
+  .dialogue-name{
+    color:#aa44ff;font-size:14px;font-weight:bold;
+    margin-bottom:8px;letter-spacing:2px;
+    text-shadow:0 0 10px #aa44ff, 0 0 20px #aa44ff;
+  }
+  .dialogue-text{
+    color:#fff;font-size:15px;line-height:1.5;
+    flex:1;min-height:50px;
+    text-shadow:0 0 5px rgba(255,255,255,0.5);
+  }
+  .dialogue-choices{
+    display:flex;flex-direction:column;gap:6px;
+    margin-top:12px;
+  }
+  .dialogue-choice{
+    background:rgba(30,30,50,0.9);
+    border:2px solid #555;
+    border-radius:8px;
+    padding:10px 14px;
+    color:#ccc;font-size:13px;
+    cursor:pointer;text-align:left;
+    font-family:inherit;
+    transition:all .12s;
+    position:relative;
+    overflow:hidden;
+  }
+  .dialogue-choice::before {
+    content: ''; position: absolute; top:0; left:-100%; width:100%; height:100%;
+    background: linear-gradient(90deg, transparent, rgba(170, 68, 255, 0.3), transparent);
+    transition: left 0.5s;
+  }
+  .dialogue-choice:hover::before { left: 100%; }
+  .dialogue-choice:hover{
+    background:rgba(60,40,100,0.9);
+    border-color:#aa44ff;
+    color:#fff;
+    transform:translateX(4px);
+    box-shadow:0 0 15px rgba(170, 68, 255, 0.4);
+  }
+  .dialogue-choice:active{
+    transform:translateX(4px) scale(0.98);
+  }
+  @media (max-width:600px){
+    .dialogue-portrait{width:100px;height:130px;}
+    .dialogue-text-wrap{padding:12px;min-height:140px;}
+    .dialogue-text{font-size:13px;}
+    .dialogue-choice{font-size:12px;padding:8px 10px;}
+    .dialogue-name{font-size:12px;}
+  }
+  
+  .cutscene{
+    position:absolute;inset:0;z-index:20;
+    display:none;flex-direction:column;justify-content:center;align-items:center;
+    background:#000;
+  }
+  .cutscene.active{display:flex;}
+  .cutscene canvas{position:absolute;inset:0;width:100%;height:100%;}
+  .cutscene-text{
+    position:absolute;bottom:15%;left:50%;transform:translateX(-50%);
+    text-align:center;color:#fff;
+    font-size:clamp(14px,3vw,20px);
+    max-width:80%;line-height:1.6;
+    text-shadow:0 0 20px #00ffcc, 0 0 10px #000;
+    transition:opacity .3s;
+    letter-spacing:1px;
+    padding:12px 20px;
+    background:rgba(0,0,0,0.7);
+    border-radius:8px;
+    border:1px solid #333;
+    box-shadow:0 0 30px rgba(0,0,0,0.8);
+  }
+  .cutscene-skip{
+    position:absolute;top:20px;right:20px;
+    color:#666;font-size:12px;
+    cursor:pointer;padding:8px 16px;
+    border:1px solid #333;border-radius:4px;
+    background:rgba(0,0,0,0.5);
+    font-family:inherit;
+    z-index:2;
+    transition:all 0.2s;
+  }
+  .cutscene-skip:hover{color:#fff;border-color:#666;box-shadow:0 0 10px #fff;}
+</style>
+</head>
+<body>
+<div class="game" id="game">
+  <canvas id="cv"></canvas>
+  <div class="vhs-overlay"></div>
+  <div class="crt-overlay"></div>
+  
+  <div class="hud">
+    <div class="hud-left">
+      <div class="hp-bar" id="hpBar"></div>
+      <div class="score">🤑 <span id="score">0</span></div>
+    </div>
+    <div class="hud-right">
+      <div class="wave-info">ВОЛНА <span id="wave">1</span> · <span id="waveName">ПЕРЕУЛОК</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+  <div class="hint">ЛКМ — удар · ПРОБЕЛ — рывок · A/D — ходить</div>
+  <div class="mobile-controls" id="mobileControls">
+    <div class="mc-group">
+      <button class="mc-btn" data-key="left">◀</button>
+      <button class="mc-btn" data-key="right">▶</button>
+    </div>
+    <div class="mc-group">
+      <button class="mc-btn dash" data-key="dash">💨</button>
+      <button class="mc-btn attack" data-key="attack">👊</button>
+    </div>
+  </div>
+  <div class="rotate-overlay" id="rotateOverlay">
+    <div class="phone">📱</div>
+    <h2>ПОВЕРНИ ТЕЛЕФОН</h2>
+    <p>Так играть удобнее</p>
+    <div class="close-hint">ТАПНИ, ЧТОБЫ ИГРАТЬ КАК ЕСТЬ</div>
+  </div>
+  
+  <div class="cutscene" id="cutscene">
+    <canvas id="cutsceneCanvas"></canvas>
+    <div class="cutscene-text" id="cutsceneText"></div>
+    <div class="cutscene-skip" id="cutsceneSkip">ПРОПУСТИТЬ →</div>
+  </div>
+  
+  <div class="dialogue-overlay" id="dialogueOverlay">
+    <div class="dialogue-content">
+      <div class="dialogue-portrait">
+        <canvas id="portraitCanvas" width="140" height="180"></canvas>
+      </div>
+      <div class="dialogue-text-wrap">
+        <div class="dialogue-name" id="dialogueName">КИРА</div>
+        <div class="dialogue-text" id="dialogueText"></div>
+        <div class="dialogue-choices" id="dialogueChoices"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('load', () => {
+  if (screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock('landscape').catch(() => {});
+  }
+});
+
+(() => {
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const gameEl = document.getElementById('game');
+  const hpBar = document.getElementById('hpBar');
+  const scoreEl = document.getElementById('score');
+  const waveEl = document.getElementById('wave');
+  const waveNameEl = document.getElementById('waveName');
+  const progressFill = document.getElementById('progressFill');
+  const rotateOverlay = document.getElementById('rotateOverlay');
+  
+  const cutscene = document.getElementById('cutscene');
+  const cutsceneCanvas = document.getElementById('cutsceneCanvas');
+  const cutsceneCtx = cutsceneCanvas.getContext('2d');
+  const cutsceneText = document.getElementById('cutsceneText');
+  const cutsceneSkip = document.getElementById('cutsceneSkip');
+  
+  const dialogueOverlay = document.getElementById('dialogueOverlay');
+  const dialogueText = document.getElementById('dialogueText');
+  const dialogueChoices = document.getElementById('dialogueChoices');
+  const dialogueName = document.getElementById('dialogueName');
+  const portraitCanvas = document.getElementById('portraitCanvas');
+  const portraitCtx = portraitCanvas.getContext('2d');
+
+  let W = 900, H = 520, GROUND = 460;
+  let isMobile = window.matchMedia('(pointer:coarse)').matches;
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = window.innerWidth, cssH = window.innerHeight;
+    cv.style.width = cssW + 'px';
+    cv.style.height = cssH + 'px';
+    cv.width = Math.floor(cssW * dpr);
+    cv.height = Math.floor(cssH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = cssW; H = cssH;
+    GROUND = H - (isMobile ? 100 : 70);
+    if (S && S.cat) { S.cat.y = GROUND - S.cat.h; S.cat.x = Math.min(S.cat.x, W - S.cat.w - 30); }
+    
+    cutsceneCanvas.width = cssW * dpr;
+    cutsceneCanvas.height = cssH * dpr;
+    cutsceneCanvas.style.width = cssW + 'px';
+    cutsceneCanvas.style.height = cssH + 'px';
+    cutsceneCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    updateRotateOverlay();
+  }
+  function updateRotateOverlay() {
+    if (!isMobile) { rotateOverlay.classList.remove('active'); return; }
+    if (S && S.rotateDismissed) { rotateOverlay.classList.remove('active'); return; }
+    if (window.innerHeight > window.innerWidth) rotateOverlay.classList.add('active');
+    else rotateOverlay.classList.remove('active');
+  }
+  rotateOverlay.addEventListener('click', () => { if (S) S.rotateDismissed = true; rotateOverlay.classList.remove('active'); });
+  rotateOverlay.addEventListener('touchstart', (e) => { e.preventDefault(); if (S) S.rotateDismissed = true; rotateOverlay.classList.remove('active'); }, {passive:false});
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+
+  // ========== ПОРТРЕТЫ ==========
+  function drawPortraitKira() {
+    const w = portraitCanvas.width, h = portraitCanvas.height;
+    portraitCtx.clearRect(0, 0, w, h);
+    const bg = portraitCtx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#2a1a3a'); bg.addColorStop(1, '#0a0a12');
+    portraitCtx.fillStyle = bg; portraitCtx.fillRect(0, 0, w, h);
+    portraitCtx.fillStyle = 'rgba(170, 68, 255, 0.15)';
+    portraitCtx.beginPath(); portraitCtx.arc(w/2, h/2, w/2, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.fillStyle = '#1a0e2e';
+    portraitCtx.beginPath();
+    portraitCtx.moveTo(10, h); portraitCtx.lineTo(20, h*0.75);
+    portraitCtx.quadraticCurveTo(w/2, h*0.6, w-20, h*0.75);
+    portraitCtx.lineTo(w-10, h); portraitCtx.closePath(); portraitCtx.fill();
+    portraitCtx.fillStyle = '#2a1a4a';
+    portraitCtx.beginPath();
+    portraitCtx.moveTo(w*0.15, h*0.55);
+    portraitCtx.quadraticCurveTo(w/2, h*0.15, w*0.85, h*0.55);
+    portraitCtx.lineTo(w*0.9, h*0.7);
+    portraitCtx.quadraticCurveTo(w/2, h*0.4, w*0.1, h*0.7);
+    portraitCtx.closePath(); portraitCtx.fill();
+    portraitCtx.strokeStyle = '#aa44ff'; portraitCtx.lineWidth = 2; portraitCtx.stroke();
+    portraitCtx.fillStyle = '#e8c8a8';
+    portraitCtx.beginPath(); portraitCtx.ellipse(w/2, h*0.5, w*0.2, h*0.22, 0, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.fillStyle = '#3a1a6a';
+    portraitCtx.beginPath();
+    portraitCtx.moveTo(w*0.3, h*0.35);
+    portraitCtx.quadraticCurveTo(w/2, h*0.25, w*0.7, h*0.35);
+    portraitCtx.quadraticCurveTo(w*0.65, h*0.32, w*0.6, h*0.4);
+    portraitCtx.quadraticCurveTo(w*0.55, h*0.3, w*0.5, h*0.38);
+    portraitCtx.quadraticCurveTo(w*0.45, h*0.3, w*0.4, h*0.4);
+    portraitCtx.quadraticCurveTo(w*0.35, h*0.32, w*0.3, h*0.35);
+    portraitCtx.fill();
+    portraitCtx.fillStyle = '#aa44ff'; portraitCtx.shadowColor = '#aa44ff'; portraitCtx.shadowBlur = 12;
+    portraitCtx.beginPath(); portraitCtx.ellipse(w*0.42, h*0.5, 4, 5, 0, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.beginPath(); portraitCtx.ellipse(w*0.58, h*0.5, 4, 5, 0, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.shadowBlur = 0;
+    portraitCtx.fillStyle = '#c8a888';
+    portraitCtx.beginPath();
+    portraitCtx.moveTo(w*0.5, h*0.53); portraitCtx.lineTo(w*0.48, h*0.56); portraitCtx.lineTo(w*0.52, h*0.56);
+    portraitCtx.closePath(); portraitCtx.fill();
+    portraitCtx.fillStyle = '#8a2a4a';
+    portraitCtx.beginPath(); portraitCtx.ellipse(w*0.5, h*0.6, 5, 2.5, 0, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.fillStyle = '#00ffcc'; portraitCtx.shadowColor = '#00ffcc'; portraitCtx.shadowBlur = 8;
+    portraitCtx.beginPath(); portraitCtx.arc(w*0.7, h*0.58, 2, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.shadowBlur = 0;
+  }
+  
+  function drawPortraitBaba() {
+    const w = portraitCanvas.width, h = portraitCanvas.height;
+    portraitCtx.clearRect(0, 0, w, h);
+    const bg = portraitCtx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#3a1a1a'); bg.addColorStop(1, '#0a0510');
+    portraitCtx.fillStyle = bg; portraitCtx.fillRect(0, 0, w, h);
+    portraitCtx.fillStyle = '#cc2a2a';
+    portraitCtx.beginPath(); portraitCtx.arc(w/2, h*0.4, w*0.35, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.fillStyle = '#e8c8a8';
+    portraitCtx.beginPath(); portraitCtx.ellipse(w/2, h*0.48, w*0.22, h*0.24, 0, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.strokeStyle = '#b89a7a'; portraitCtx.lineWidth = 2;
+    portraitCtx.beginPath(); portraitCtx.moveTo(w*0.3, h*0.42); portraitCtx.lineTo(w*0.4, h*0.45); portraitCtx.stroke();
+    portraitCtx.beginPath(); portraitCtx.moveTo(w*0.7, h*0.42); portraitCtx.lineTo(w*0.6, h*0.45); portraitCtx.stroke();
+    portraitCtx.strokeStyle = '#000'; portraitCtx.lineWidth = 3;
+    portraitCtx.fillStyle = 'rgba(200,220,255,0.5)';
+    portraitCtx.beginPath(); portraitCtx.arc(w*0.4, h*0.48, 12, 0, Math.PI*2); portraitCtx.fill(); portraitCtx.stroke();
+    portraitCtx.beginPath(); portraitCtx.arc(w*0.6, h*0.48, 12, 0, Math.PI*2); portraitCtx.fill(); portraitCtx.stroke();
+    portraitCtx.beginPath(); portraitCtx.moveTo(w*0.45, h*0.48); portraitCtx.lineTo(w*0.55, h*0.48); portraitCtx.stroke();
+    portraitCtx.fillStyle = '#000';
+    portraitCtx.beginPath(); portraitCtx.arc(w*0.4, h*0.48, 3, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.beginPath(); portraitCtx.arc(w*0.6, h*0.48, 3, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.strokeStyle = '#8a2a2a'; portraitCtx.lineWidth = 3;
+    portraitCtx.beginPath(); portraitCtx.arc(w/2, h*0.6, 10, 0, Math.PI); portraitCtx.stroke();
+    portraitCtx.fillStyle = '#6a4a8a';
+    portraitCtx.beginPath();
+    portraitCtx.moveTo(w*0.15, h); portraitCtx.lineTo(w*0.2, h*0.7);
+    portraitCtx.quadraticCurveTo(w/2, h*0.65, w*0.8, h*0.7);
+    portraitCtx.lineTo(w*0.85, h); portraitCtx.closePath(); portraitCtx.fill();
+  }
+  
+  function drawPortraitBarbos() {
+    const w = portraitCanvas.width, h = portraitCanvas.height;
+    portraitCtx.clearRect(0, 0, w, h);
+    const bg = portraitCtx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#1a2a1a'); bg.addColorStop(1, '#0a0a12');
+    portraitCtx.fillStyle = bg; portraitCtx.fillRect(0, 0, w, h);
+    portraitCtx.fillStyle = '#6b4a2e';
+    portraitCtx.beginPath(); portraitCtx.ellipse(w/2, h*0.5, w*0.28, h*0.28, 0, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.fillStyle = '#4a3020';
+    portraitCtx.beginPath(); portraitCtx.ellipse(w*0.3, h*0.35, 12, 20, -0.4, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.beginPath(); portraitCtx.ellipse(w*0.7, h*0.35, 12, 20, 0.4, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.fillStyle = '#5a3e28';
+    portraitCtx.beginPath(); portraitCtx.ellipse(w/2, h*0.6, w*0.15, h*0.12, 0, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.fillStyle = '#ff2a2a'; portraitCtx.shadowColor = '#ff2a2a'; portraitCtx.shadowBlur = 12;
+    portraitCtx.beginPath(); portraitCtx.arc(w*0.42, h*0.48, 4, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.beginPath(); portraitCtx.arc(w*0.58, h*0.48, 4, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.shadowBlur = 0;
+    portraitCtx.fillStyle = '#1a1a1a';
+    portraitCtx.beginPath(); portraitCtx.arc(w/2, h*0.57, 5, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.strokeStyle = '#00ffcc'; portraitCtx.lineWidth = 2;
+    portraitCtx.beginPath(); portraitCtx.moveTo(w*0.3, h*0.4); portraitCtx.lineTo(w*0.4, h*0.35); portraitCtx.stroke();
+    portraitCtx.fillStyle = '#00ffcc'; portraitCtx.shadowColor = '#00ffcc'; portraitCtx.shadowBlur = 8;
+    portraitCtx.beginPath(); portraitCtx.arc(w*0.4, h*0.35, 3, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.shadowBlur = 0;
+  }
+  
+  function drawPortraitTolyan() {
+    const w = portraitCanvas.width, h = portraitCanvas.height;
+    portraitCtx.clearRect(0, 0, w, h);
+    const bg = portraitCtx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#3a2a1a'); bg.addColorStop(1, '#0a0510');
+    portraitCtx.fillStyle = bg; portraitCtx.fillRect(0, 0, w, h);
+    portraitCtx.fillStyle = '#d8a878';
+    portraitCtx.beginPath(); portraitCtx.ellipse(w/2, h*0.5, w*0.24, h*0.26, 0, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.fillStyle = '#3a2a1a';
+    portraitCtx.beginPath(); portraitCtx.ellipse(w/2, h*0.6, w*0.18, h*0.04, 0, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.fillStyle = '#000';
+    portraitCtx.beginPath(); portraitCtx.arc(w*0.4, h*0.45, 4, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.beginPath(); portraitCtx.arc(w*0.6, h*0.45, 4, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.strokeStyle = '#2a1a0a'; portraitCtx.lineWidth = 3;
+    portraitCtx.beginPath(); portraitCtx.moveTo(w*0.35, h*0.4); portraitCtx.lineTo(w*0.45, h*0.4); portraitCtx.stroke();
+    portraitCtx.beginPath(); portraitCtx.moveTo(w*0.55, h*0.4); portraitCtx.lineTo(w*0.65, h*0.4); portraitCtx.stroke();
+    portraitCtx.fillStyle = '#b88858';
+    portraitCtx.beginPath(); portraitCtx.ellipse(w/2, h*0.52, 5, 8, 0, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.strokeStyle = '#8a2a2a'; portraitCtx.lineWidth = 2;
+    portraitCtx.beginPath(); portraitCtx.arc(w/2, h*0.62, 8, 0, Math.PI); portraitCtx.stroke();
+    portraitCtx.fillStyle = '#2a2a3a';
+    portraitCtx.beginPath(); portraitCtx.arc(w/2, h*0.35, w*0.25, Math.PI, 0); portraitCtx.fill();
+    portraitCtx.fillStyle = '#1a1a2a';
+    portraitCtx.beginPath(); portraitCtx.ellipse(w*0.6, h*0.37, w*0.2, 6, 0.1, 0, Math.PI*2); portraitCtx.fill();
+    portraitCtx.fillStyle = '#aaa';
+    portraitCtx.beginPath();
+    portraitCtx.moveTo(w*0.2, h); portraitCtx.lineTo(w*0.25, h*0.75);
+    portraitCtx.quadraticCurveTo(w/2, h*0.7, w*0.75, h*0.75);
+    portraitCtx.lineTo(w*0.8, h); portraitCtx.closePath(); portraitCtx.fill();
+  }
+
+  // ========== ДИАЛОГОВАЯ СИСТЕМА ==========
+  let inDialogue = false;
+
+  function openDialogue(speaker, portrait, text, options) {
+    inDialogue = true;
+    S.running = false;
+    dialogueOverlay.classList.add('active');
+    dialogueName.textContent = speaker;
+    dialogueText.textContent = text;
+    dialogueChoices.innerHTML = '';
+
+    if (portrait === 'kira') drawPortraitKira();
+    else if (portrait === 'baba') drawPortraitBaba();
+    else if (portrait === 'barbos') drawPortraitBarbos();
+    else if (portrait === 'tolyan') drawPortraitTolyan();
+
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'dialogue-choice';
+      btn.textContent = opt.text;
+      btn.onclick = () => {
+        dialogueChoices.innerHTML = '';
+        if (opt.action) opt.action();
+        
+        if (opt.next) {
+          openDialogue(opt.next.speaker, opt.next.portrait, opt.next.text, opt.next.options);
+        } else {
+          closeDialogue();
+        }
+      };
+      dialogueChoices.appendChild(btn);
+    });
+  }
+
+  function closeDialogue() {
+    inDialogue = false;
+    dialogueOverlay.classList.remove('active');
+    S.running = true;
+  }
+  
+  // ========== СЮЖЕТНАЯ КАМПАНИЯ ==========
+  let storyStage = 0;
+  
+  function startStory() {
+    reset();
+    S.running = false;
+    storyStage = 0;
+    
+    playCutscene(() => {
+      openDialogue('КИРА', 'kira', 
+        'Слышь, пушистый! Ты как сюда попал? Это же 2077 год, киберпанк-город! Тебя что, через холодильник затянуло?',
+        [
+          { 
+            text: '— А ты кто вообще такая?', 
+            next: {
+              speaker: 'КИРА', portrait: 'kira',
+              text: 'Меня Кира зовут. Я хакер. В общем, холодильник — это портал. Ты попал в будущее. Тут война: роботы-гопники, бабки с семками. Бей их, собирай ништяки, прокачивайся.',
+              options: [
+                { 
+                  text: '— Понял. Погнали!', 
+                  next: {
+                    speaker: 'КИРА', portrait: 'kira',
+                    text: 'Вот и отлично! Враги уже близко. Покажи им, на что способен кот из 90-х!',
+                    options: [{ text: '— ЩА ВСЁ БУДЕТ!', next: null }]
+                  }
+                }
+              ]
+            }
+          },
+          { 
+            text: '— Дай оружие, я разберусь.', 
+            next: {
+              speaker: 'КИРА', portrait: 'kira',
+              text: 'Держи биту с гвоздями. И вперёд, там враги!',
+              options: [
+                { text: '— ЩА ВСЁ БУДЕТ!', next: null }
+              ]
+            },
+            action: () => { S.cat.weapon = 'bat'; }
+          }
+        ]
+      );
+    });
+  }
+  
+  function afterWave() {
+    if (storyStage === 1) {
+      storyStage = 2;
+      openDialogue('БАРБОС', 'barbos',
+        'Гав! Слышь, кот, ты чё тут забыл? Я Барбос, кибер-пёс из 90-х. Тоже через холодильник попал. Слушай, та бабка, которую ты завалил — разведчица. Главная бабка тут всем заправляет.',
+        [
+          { 
+            text: '— Чё за главная бабка?', 
+            next: {
+              speaker: 'БАРБОС', portrait: 'barbos',
+              text: 'Она хочет захватить город. У неё армия внучек и лазерная клюка. Тебе надо её остановить.',
+              options: [{ text: '— Понял, идём дальше.', next: null }]
+            }
+          }
+        ]
+      );
+    } else if (storyStage === 2) {
+      storyStage = 3;
+      openDialogue('ТОЛЯН', 'tolyan',
+        'Здорово, котик! Дядя Толян, шаурма-мастер. Слышал, ты роботов мочишь? Респект. Держи огнемёт — бабка готовит армию внучек. Тебе понадобится.',
+        [
+          { 
+            text: '— Спасибо, братан!', 
+            next: null,
+            action: () => { S.cat.weapon = 'flamethrower'; }
+          }
+        ]
+      );
+    } else if (storyStage === 3) {
+      storyStage = 4;
+      openDialogue('БАБКА', 'baba',
+        'Здравствуй, котик. Думал, я просто бабка? Это я сломала холодильник, чтобы захватить город. А ты мне помешал. Ну что, сразимся?',
+        [
+          { 
+            text: '— ЩА Я ТЕБЯ РАЗВАЛИВАЮ!', 
+            next: null,
+            action: () => { spawnFinalBoss(); }
+          }
+        ]
+      );
+    }
+  }
+
+  // Вспомогательная функция для обработки action
+  function openDialogue(speaker, portrait, text, options) {
+    inDialogue = true;
+    S.running = false;
+    dialogueOverlay.classList.add('active');
+    dialogueName.textContent = speaker;
+    dialogueText.textContent = text;
+    dialogueChoices.innerHTML = '';
+
+    if (portrait === 'kira') drawPortraitKira();
+    else if (portrait === 'baba') drawPortraitBaba();
+    else if (portrait === 'barbos') drawPortraitBarbos();
+    else if (portrait === 'tolyan') drawPortraitTolyan();
+
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'dialogue-choice';
+      btn.textContent = opt.text;
+      btn.onclick = () => {
+        dialogueChoices.innerHTML = '';
+        if (opt.action) opt.action(); 
+        
+        if (opt.next) {
+          openDialogue(opt.next.speaker, opt.next.portrait, opt.next.text, opt.next.options);
+        } else {
+          closeDialogue();
+        }
+      };
+      dialogueChoices.appendChild(btn);
+    });
+  }
+
+  function closeDialogue() {
+    inDialogue = false;
+    dialogueOverlay.classList.remove('active');
+    S.running = true;
+  }
+  
+  // ========== КАТ-СЦЕНА ==========
+  let cutsceneRunning = false;
+  let cutscenePhase = 0;
+  const CUTSCENE_SCENES = [
+    { text: 'Ночь. Пустые улицы. Ты — дворовый кот из 90-х. Обычный вечер...', phase: 0, duration: 3000 },
+    { text: 'Ты идёшь по тёмному переулку. Никого. Только эхо твоих шагов.', phase: 1, duration: 3000 },
+    { text: 'Внезапно в конце переулка появляется силуэт. Девка в капюшоне. Странная...', phase: 2, duration: 3000 },
+    { text: '— Эй, пушистый! Ты что, из прошлого? Как ты сюда попал через холодильник?', phase: 3, duration: 4000 },
+  ];
+  
+  function drawCutsceneScene(phase, t) {
+    const w = W, h = H;
+    cutsceneCtx.clearRect(0, 0, w, h);
+    
+    if (phase <= 1) {
+      const bg = cutsceneCtx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#050510'); bg.addColorStop(1, '#1a0a20');
+      cutsceneCtx.fillStyle = bg; cutsceneCtx.fillRect(0, 0, w, h);
+      cutsceneCtx.fillStyle = '#0a0510';
+      for (let i = 0; i < 5; i++) {
+        const bw = 80 + (i * 30) % 100;
+        const bh = 200 + (i * 70) % 300;
+        cutsceneCtx.fillRect(i * 180 - 50, h - bh, bw, bh);
+        cutsceneCtx.fillStyle = 'rgba(255, 200, 100, 0.15)';
+        for (let wy = h - bh + 20; wy < h - 20; wy += 40) {
+          for (let wx = i * 180 - 40; wx < i * 180 - 40 + bw - 20; wx += 30) {
+            if ((wx + wy) % 3 < 1.5) continue;
+            cutsceneCtx.fillRect(wx, wy, 12, 18);
+          }
+        }
+        cutsceneCtx.fillStyle = '#0a0510';
+      }
+      cutsceneCtx.fillStyle = '#050210';
+      cutsceneCtx.fillRect(0, h - 100, w, 100);
+      cutsceneCtx.strokeStyle = '#1a0a20'; cutsceneCtx.lineWidth = 2;
+      cutsceneCtx.beginPath(); cutsceneCtx.moveTo(0, h - 50); cutsceneCtx.lineTo(w, h - 50); cutsceneCtx.stroke();
+      
+      const catX = w * 0.3 + Math.sin(t * 0.002) * 20;
+      const catY = h - 120;
+      cutsceneCtx.save(); cutsceneCtx.translate(catX, catY);
+      cutsceneCtx.fillStyle = '#5a5a5a';
+      cutsceneCtx.beginPath(); cutsceneCtx.roundRect(-20, -20, 40, 50, 15); cutsceneCtx.fill();
+      cutsceneCtx.beginPath(); cutsceneCtx.moveTo(-15, -20); cutsceneCtx.lineTo(-25, -40); cutsceneCtx.lineTo(-5, -22); cutsceneCtx.fill();
+      cutsceneCtx.beginPath(); cutsceneCtx.moveTo(15, -20); cutsceneCtx.lineTo(25, -40); cutsceneCtx.lineTo(5, -22); cutsceneCtx.fill();
+      cutsceneCtx.fillStyle = '#ffcc00';
+      cutsceneCtx.beginPath(); cutsceneCtx.arc(-7, -8, 3, 0, Math.PI*2); cutsceneCtx.fill();
+      cutsceneCtx.beginPath(); cutsceneCtx.arc(7, -8, 3, 0, Math.PI*2); cutsceneCtx.fill();
+      cutsceneCtx.strokeStyle = '#5a5a5a'; cutsceneCtx.lineWidth = 5;
+      cutsceneCtx.beginPath(); cutsceneCtx.moveTo(-20, 10); cutsceneCtx.quadraticCurveTo(-50, 0, -40, -30); cutsceneCtx.stroke();
+      cutsceneCtx.restore();
+      
+      cutsceneCtx.fillStyle = '#333';
+      cutsceneCtx.fillRect(w * 0.7, h * 0.3, 6, h * 0.7);
+      cutsceneCtx.fillStyle = '#ffcc44'; cutsceneCtx.shadowColor = '#ffcc44'; cutsceneCtx.shadowBlur = 60;
+      cutsceneCtx.beginPath(); cutsceneCtx.arc(w * 0.7 + 3, h * 0.3, 15, 0, Math.PI*2); cutsceneCtx.fill();
+      cutsceneCtx.shadowBlur = 0;
+    }
+    
+    if (phase >= 2) {
+      const bg = cutsceneCtx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#020208'); bg.addColorStop(1, '#0a0510');
+      cutsceneCtx.fillStyle = bg; cutsceneCtx.fillRect(0, 0, w, h);
+      cutsceneCtx.fillStyle = '#0a0515';
+      cutsceneCtx.fillRect(0, 0, w * 0.2, h);
+      cutsceneCtx.fillRect(w * 0.8, 0, w * 0.2, h);
+      const glow = cutsceneCtx.createRadialGradient(w/2, h/2, 20, w/2, h/2, 300);
+      glow.addColorStop(0, 'rgba(170, 68, 255, 0.3)');
+      glow.addColorStop(1, 'rgba(170, 68, 255, 0)');
+      cutsceneCtx.fillStyle = glow; cutsceneCtx.fillRect(0, 0, w, h);
+      
+      const catX = w * 0.25;
+      const catY = h - 120;
+      cutsceneCtx.save(); cutsceneCtx.translate(catX, catY);
+      cutsceneCtx.fillStyle = '#5a5a5a';
+      cutsceneCtx.beginPath(); cutsceneCtx.roundRect(-20, -20, 40, 50, 15); cutsceneCtx.fill();
+      cutsceneCtx.beginPath(); cutsceneCtx.moveTo(-15, -20); cutsceneCtx.lineTo(-25, -40); cutsceneCtx.lineTo(-5, -22); cutsceneCtx.fill();
+      cutsceneCtx.beginPath(); cutsceneCtx.moveTo(15, -20); cutsceneCtx.lineTo(25, -40); cutsceneCtx.lineTo(5, -22); cutsceneCtx.fill();
+      cutsceneCtx.fillStyle = '#ffcc00';
+      cutsceneCtx.beginPath(); cutsceneCtx.arc(-7, -8, 3, 0, Math.PI*2); cutsceneCtx.fill();
+      cutsceneCtx.beginPath(); cutsceneCtx.arc(7, -8, 3, 0, Math.PI*2); cutsceneCtx.fill();
+      cutsceneCtx.restore();
+      
+      if (phase >= 2) {
+        const girlX = w * 0.7;
+        const girlY = h - 140;
+        cutsceneCtx.save(); cutsceneCtx.translate(girlX, girlY);
+        cutsceneCtx.fillStyle = '#1a0e2e';
+        cutsceneCtx.beginPath(); cutsceneCtx.roundRect(-25, -30, 50, 70, 20); cutsceneCtx.fill();
+        cutsceneCtx.fillStyle = '#2a1a4a';
+        cutsceneCtx.beginPath();
+        cutsceneCtx.moveTo(-30, -10);
+        cutsceneCtx.quadraticCurveTo(0, -60, 30, -10);
+        cutsceneCtx.lineTo(35, 10);
+        cutsceneCtx.quadraticCurveTo(0, -40, -35, 10);
+        cutsceneCtx.closePath(); cutsceneCtx.fill();
+        cutsceneCtx.strokeStyle = '#aa44ff'; cutsceneCtx.lineWidth = 2; cutsceneCtx.stroke();
+        cutsceneCtx.fillStyle = '#e8c8a8';
+        cutsceneCtx.beginPath(); cutsceneCtx.ellipse(0, -15, 14, 16, 0, 0, Math.PI*2); cutsceneCtx.fill();
+        cutsceneCtx.fillStyle = '#aa44ff'; cutsceneCtx.shadowColor = '#aa44ff'; cutsceneCtx.shadowBlur = 15;
+        cutsceneCtx.beginPath(); cutsceneCtx.arc(-5, -15, 3, 0, Math.PI*2); cutsceneCtx.fill();
+        cutsceneCtx.beginPath(); cutsceneCtx.arc(5, -15, 3, 0, Math.PI*2); cutsceneCtx.fill();
+        cutsceneCtx.shadowBlur = 0;
+        cutsceneCtx.fillStyle = '#1a0e2e';
+        cutsceneCtx.beginPath();
+        cutsceneCtx.moveTo(-25, 40); cutsceneCtx.lineTo(-35, 90);
+        cutsceneCtx.lineTo(35, 90); cutsceneCtx.lineTo(25, 40);
+        cutsceneCtx.closePath(); cutsceneCtx.fill();
+        cutsceneCtx.restore();
+      }
+    }
+  }
+  
+  function playCutscene(onComplete) {
+    cutsceneRunning = true;
+    cutscene.classList.add('active');
+    let sceneIndex = 0;
+    
+    function nextScene() {
+      if (sceneIndex >= CUTSCENE_SCENES.length) {
+        cutscene.classList.remove('active');
+        cutsceneRunning = false;
+        if (onComplete) onComplete();
+        return;
+      }
+      const scene = CUTSCENE_SCENES[sceneIndex];
+      cutscenePhase = scene.phase;
+      cutsceneText.textContent = scene.text;
+      cutsceneText.style.opacity = '0';
+      setTimeout(() => { cutsceneText.style.opacity = '1'; }, 50);
+      sceneIndex++;
+      setTimeout(nextScene, scene.duration);
+    }
+    
+    cutsceneSkip.onclick = () => {
+      cutscene.classList.remove('active');
+      cutsceneRunning = false;
+      if (onComplete) onComplete();
+    };
+    
+    function loopCutscene(t) {
+      if (!cutsceneRunning) return;
+      drawCutsceneScene(cutscenePhase, t);
+      requestAnimationFrame(loopCutscene);
+    }
+    requestAnimationFrame(loopCutscene);
+    nextScene();
+  }
+  
+  function spawnFinalBoss() {
+    S.boss = {
+      x: W/2 - 80, y: GROUND - 160, w: 160, h: 160,
+      hp: 300, maxHp: 300,
+      hitTimer: 0, knockback: 0, anim: 0,
+      attackCd: 60, spitCd: 120,
+      bossType: 'terminator',
+      hasGranddaughter: true, granddaughterSpawned: false,
+    };
+    S.bossWarning = 120;
+    vibrate([100, 50, 100, 50, 200]);
+  }
+
+  // ========== СОСТОЯНИЕ ==========
+  let S = {};
+  function reset() {
+    S = {
+      running: true,
+      hp: 5, maxHp: 5,
+      score: 0,
+      wave: 1,
+      killsForNextWave: 5,
+      killsThisWave: 0,
+      time: 0, shake: 0, flash: 0, slowmo: 0,
+      hitstop: 0,
+      cat: {
+        x: W * 0.2, y: GROUND - 80, w: 80, h: 80,
+        facing: 1, attackTimer: 0,
+        dashTimer: 0, dashCd: 0, dashDir: 1,
+        hurtTimer: 0, punchFrame: 0, invuln: 0,
+        speedTimer: 0, invincibleTimer: 0,
+        damage: 1, speedMul: 1,
+        weapon: 'fists',
+      },
+      enemies: [], pickups: [], boss: null,
+      particles: [], sparks: [], floatTexts: [], bloodStains: [],
+      spawnTimer: 60, pickupTimer: 180,
+      difficulty: 1, bgOffset: 0,
+      moveLeft: false, moveRight: false,
+      rotateDismissed: (S && S.rotateDismissed) || false,
+      bossWarning: 0,
+      combo: 0, comboTimer: 0, maxCombo: 0,
+      xp: 0, xpNext: 100,
+      level: 1,
+    };
+    renderHp();
+    updateUI();
+  }
+
+  function updateUI() {
+    scoreEl.textContent = S.score;
+    waveEl.textContent = S.wave;
+    const prog = (S.killsThisWave / S.killsForNextWave) * 100;
+    progressFill.style.width = Math.min(100, prog) + '%';
+    const waveNames = ['ПЕРЕУЛОК', 'КРЫША', 'ПАРК', 'ЗАВОД', 'ПОРТ'];
+    waveNameEl.textContent = waveNames[(S.wave - 1) % 5];
+  }
+
+  function renderHp() {
+    hpBar.innerHTML = '';
+    for (let i = 0; i < S.maxHp; i++) {
+      const d = document.createElement('div');
+      d.className = 'hp-seg' + (i < S.hp ? '' : ' empty');
+      hpBar.appendChild(d);
+    }
+  }
+
+  function handleAttack() { if (S.running && !inDialogue) tryAttack(); }
+  function handleDash() { if (S.running && !inDialogue) tryDash(); }
+  function vibrate(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+  cv.addEventListener('mousedown', e => { if (!S.running || inDialogue) return; if (e.button === 0) handleAttack(); e.preventDefault(); });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  window.addEventListener('keydown', e => {
+    if (!S.running) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (document.querySelector('.msg')) startGameFromMenu(); }
+      return;
+    }
+    if (inDialogue) return;
+    if (e.key === ' ') { e.preventDefault(); handleDash(); }
+    if (e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф' || e.key === 'ArrowLeft') S.moveLeft = true;
+    if (e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В' || e.key === 'ArrowRight') S.moveRight = true;
+  });
+  window.addEventListener('keyup', e => {
+    if (e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф' || e.key === 'ArrowLeft') S.moveLeft = false;
+    if (e.key === 'd' || e.key === 'D' || e.key === 'в' || e.key === 'В' || e.key === 'ArrowRight') S.moveRight = false;
+  });
+
+  document.querySelectorAll('.mc-btn').forEach(btn => {
+    const key = btn.dataset.key;
+    let pressed = false;
+    const onDown = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (inDialogue) return;
+      if (pressed) return; pressed = true;
+      if (key === 'attack') handleAttack();
+      else if (key === 'dash') handleDash();
+      else if (key === 'left') S.moveLeft = true;
+      else if (key === 'right') S.moveRight = true;
+    };
+    const onUp = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (!pressed) return; pressed = false;
+      if (key === 'left') S.moveLeft = false;
+      else if (key === 'right') S.moveRight = false;
+    };
+    btn.addEventListener('touchstart', onDown, { passive: false });
+    btn.addEventListener('touchend', onUp, { passive: false });
+    btn.addEventListener('touchcancel', onUp, { passive: false });
+    btn.addEventListener('mousedown', onDown);
+    btn.addEventListener('mouseup', onUp);
+    btn.addEventListener('mouseleave', onUp);
+  });
+
+  cv.addEventListener('touchstart', e => { if (!S.running || inDialogue) return; e.preventDefault(); handleAttack(); }, { passive: false });
+
+  function tryAttack() {
+    const c = S.cat;
+    if (c.attackTimer > 0) return;
+    c.attackTimer = 14;
+    c.punchFrame = 0;
+    let reach = 110;
+    if (c.weapon === 'bat') reach = 160;
+    if (c.weapon === 'katana') reach = 140;
+    if (c.weapon === 'flamethrower') reach = 200;
+    const cx = c.x + c.w/2 + c.facing * 30;
+    let hitAny = false;
+    
+    let targets = [];
+    if (S.boss && S.boss.hp > 0) targets.push({ type: 'boss', obj: S.boss });
+    for (const en of S.enemies) { if (!en.isSeed) targets.push({ type: 'enemy', obj: en }); }
+    
+    for (const t of targets) {
+      const obj = t.obj;
+      const dx = (obj.x + obj.w/2) - cx;
+      const dy = (obj.y + obj.h/2) - (c.y + c.h/2);
+      if (Math.abs(dx) < reach && Math.abs(dy) < 110 && Math.sign(dx) === c.facing) {
+        let dmg = c.damage;
+        if (c.weapon === 'bat') dmg *= 2;
+        if (c.weapon === 'katana') dmg *= 3;
+        if (c.weapon === 'flamethrower') dmg *= 1.5;
+        
+        if (t.type === 'boss') {
+          obj.hp -= Math.ceil(dmg); obj.hitTimer = 12; obj.knockback = c.facing * 2;
+          hitAny = true; S.hitstop = 3; vibrate(20);
+          for (let k = 0; k < 15; k++) {
+            S.sparks.push({ x: obj.x + obj.w/2, y: obj.y + obj.h/2, vx: c.facing * (2 + Math.random()*8) + (Math.random()-0.5)*4, vy: -4 + Math.random()*8, life: 25 + Math.random()*20, size: 3 + Math.random()*4, color: Math.random() < 0.5 ? '#ff2a2a' : '#ffcc00' });
+          }
+          if (obj.hp <= 0) {
+            S.score += 100; S.boss = null; S.bossWarning = 0; S.shake = 20; vibrate([50, 30, 50]);
+            spawnFloatText('+100 БОСС ПОВЕРЖЕН!', W/2, H/2, '#00ffcc', 40);
+            beep(150, 0.5, 'sine', 0.3);
+            S.pickups.push({ x: obj.x + obj.w/2, y: GROUND - 30, type: 'kirieshki', bob: 0 });
+            S.pickups.push({ x: obj.x + obj.w/2 - 40, y: GROUND - 30, type: 'gazirovka', bob: 0 });
+            S.pickups.push({ x: obj.x + obj.w/2 + 40, y: GROUND - 30, type: 'chips', bob: 0 });
+            S.wave++; S.killsThisWave = 0; S.killsForNextWave = 4 + S.wave * 2;
+            S.hp = Math.min(S.maxHp, S.hp + 2); renderHp(); updateUI();
+            S.cat.xp += 50;
+            checkLevelUp();
+            for (let k = 0; k < 40; k++) {
+              S.sparks.push({ x: obj.x + obj.w/2, y: obj.y + obj.h/2, vx: (Math.random()-0.5)*16, vy: -Math.random()*15, life: 30 + Math.random()*30, size: 3 + Math.random()*5, color: ['#ff2a2a', '#ffcc00', '#00ffcc', '#fff'][Math.floor(Math.random()*4)] });
+            }
+            if (obj.bossType === 'terminator') {
+              setTimeout(() => {
+                const div = document.createElement('div');
+                div.className = 'msg';
+                div.innerHTML = `
+                  <h1>ПОБЕДА!</h1>
+                  <p>Ты завалил бабку-терминатора!<br>
+                  Портал открыт, ты можешь вернуться в 90-е!<br><br>
+                  Очков: <b style="color:#00ffcc">${S.score}</b><br>
+                  Волн пройдено: <b style="color:#ffcc00">${S.wave}</b></p>
+                  <p style="color:#666;font-size:0.9em">— Кира машет тебе рукой. Барбос гавкает на прощание. —</p>
+                  <button id="againBtn">ЕЩЁ РАЗ</button>
+                `;
+                gameEl.appendChild(div);
+                document.getElementById('againBtn').addEventListener('click', () => { div.remove(); location.reload(); });
+              }, 1000);
+            }
+          }
+        } else {
+          obj.hp -= Math.ceil(dmg); obj.hitTimer = 12; obj.knockback = c.facing * 7;
+          hitAny = true; S.hitstop = 2; vibrate(15);
+          for (let k = 0; k < 10; k++) {
+            S.sparks.push({ x: obj.x + obj.w/2, y: obj.y + obj.h/2, vx: c.facing * (2 + Math.random()*6) + (Math.random()-0.5)*4, vy: -3 + Math.random()*6, life: 20 + Math.random()*15, size: 2 + Math.random()*3, color: Math.random() < 0.5 ? '#ffcc00' : '#00ffcc' });
+          }
+          if (obj.hp <= 0) {
+            const pts = (obj.type === 'tank' ? 30 : 10) * (1 + Math.floor(S.combo / 3));
+            S.score += pts; S.killsThisWave++;
+            S.bloodStains.push({ x: obj.x + obj.w/2, y: GROUND - 10, r: 15 + Math.random()*20, alpha: 0.6 });
+            S.enemies.splice(S.enemies.indexOf(obj), 1);
+            spawnFloatText('+' + pts, obj.x + obj.w/2, obj.y);
+            S.combo++; S.comboTimer = 120; S.maxCombo = Math.max(S.maxCombo, S.combo);
+            S.cat.xp += obj.type === 'tank' ? 20 : 10;
+            checkLevelUp();
+            const rnd = Math.random();
+            if (rnd < 0.5) S.pickups.push({ x: obj.x + obj.w/2, y: GROUND - 30, type: 'chips', bob: 0 });
+            else if (rnd < 0.75) S.pickups.push({ x: obj.x + obj.w/2, y: GROUND - 30, type: 'gazirovka', bob: 0 });
+            else if (rnd < 0.85) S.pickups.push({ x: obj.x + obj.w/2, y: GROUND - 30, type: 'kirieshki', bob: 0 });
+            for (let k = 0; k < 20; k++) {
+              S.sparks.push({ x: obj.x + obj.w/2, y: obj.y + obj.h/2, vx: (Math.random()-0.5)*12, vy: -Math.random()*10, life: 25 + Math.random()*20, size: 2 + Math.random()*4, color: Math.random() < 0.6 ? '#ff2a2a' : '#ffcc00' });
+            }
+            updateUI();
+          }
+        }
+      }
+    }
+    if (hitAny) { S.shake = Math.max(S.shake, 6); beep(80, 0.06, 'square', 0.12); }
+    else beep(200, 0.04, 'sine', 0.04);
+  }
+
+  function checkLevelUp() {
+    while (S.cat.xp >= S.xpNext) {
+      S.cat.xp -= S.xpNext;
+      S.xpNext = Math.floor(S.xpNext * 1.5);
+      S.level++;
+      const choice = Math.floor(Math.random() * 3);
+      if (choice === 0) { S.cat.damage++; spawnFloatText('🔪 УРОН +1', W/2, H/3, '#ff2a2a', 30); }
+      else if (choice === 1) { S.maxHp++; S.hp++; renderHp(); spawnFloatText('❤️ МАКС HP +1', W/2, H/3, '#ff2a2a', 30); }
+      else { S.cat.speedTimer = Math.max(S.cat.speedTimer, 300); spawnFloatText('💨 СКОРОСТЬ!', W/2, H/3, '#00ffcc', 30); }
+      vibrate([50, 30, 50]);
+    }
+    updateUI();
+  }
+
+  function tryDash() {
+    const c = S.cat;
+    if (c.dashCd > 0) return;
+    c.dashTimer = 12; c.dashCd = 40; c.dashDir = c.facing;
+    c.invuln = Math.max(c.invuln, 14);
+    S.shake = Math.max(S.shake, 3);
+    beep(300, 0.08, 'sawtooth', 0.06);
+    vibrate(10);
+  }
+
+  function beep(freq, dur, type, vol) {
+    try {
+      const a = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+      if (a.state === 'suspended') a.resume();
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, a.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(); o.stop(a.currentTime + dur);
+    } catch(e){}
+  }
+
+  function spawnFloatText(text, x, y, color = '#ffcc00', size = 24) {
+    S.floatTexts.push({ text, x, y, life: 60, maxLife: 60, color, size });
+  }
+
+  function spawnEnemy() {
+    let type = 'gopnik';
+    if (Math.random() < 0.2 && S.time > 300) type = 'tank';
+    const fromRight = Math.random() < 0.7;
+    const cfg = type === 'tank' ? { w: 100, h: 100, hp: 4, speed: 0.7 } : { w: 80, h: 80, hp: 2, speed: 1.2 };
+    S.enemies.push({ x: fromRight ? W + 50 : -120, y: GROUND - cfg.h, w: cfg.w, h: cfg.h, hp: cfg.hp, maxHp: cfg.hp, vx: fromRight ? -cfg.speed : cfg.speed, hitTimer: 0, knockback: 0, anim: Math.random()*10, type, attackCd: 0 });
+  }
+
+  function spawnBoss() {
+    S.boss = {
+      x: W/2 - 80, y: GROUND - 160, w: 160, h: 160,
+      hp: 40 + S.wave * 5, maxHp: 40 + S.wave * 5,
+      hitTimer: 0, knockback: 0, anim: 0,
+      attackCd: 60, spitCd: 120,
+      bossType: 'normal',
+      hasGranddaughter: S.wave >= 3, granddaughterSpawned: false,
+    };
+    S.bossWarning = 120;
+    vibrate([100, 50, 100, 50, 200]);
+    beep(100, 1, 'sawtooth', 0.2);
+    setTimeout(() => beep(120, 1, 'sawtooth', 0.2), 300);
+    setTimeout(() => beep(140, 1, 'sawtooth', 0.2), 600);
+  }
+
+  function update() {
+    if (!S.running) return;
+    if (S.hitstop > 0) { S.hitstop--; return; }
+    if (S.slowmo > 0) { S.slowmo--; if (Math.random() < 0.5) return; }
+
+    S.time++;
+    const c = S.cat;
+    S.difficulty = 1 + S.time / 1500;
+
+    if (c.invuln > 0) c.invuln--;
+    if (c.speedTimer > 0) c.speedTimer--;
+    if (c.invincibleTimer > 0) c.invincibleTimer--;
+    if (S.bossWarning > 0) S.bossWarning--;
+    if (S.comboTimer > 0) { S.comboTimer--; if (S.comboTimer === 0) S.combo = 0; }
+
+    if (!c.attackTimer) {
+      let vx = 0;
+      if (S.moveLeft) vx = -5;
+      if (S.moveRight) vx = 5;
+      if (vx !== 0) c.facing = Math.sign(vx);
+      c.x += vx * (c.speedTimer > 0 ? 1.6 : 1);
+    }
+    if (c.dashTimer > 0) {
+      c.x += c.dashDir * 18; c.dashTimer--;
+      for (let k = 0; k < 3; k++) {
+        S.particles.push({ x: c.x + c.w/2, y: c.y + c.h/2 + Math.random()*20, vx: -c.dashDir * (3 + Math.random()*3), vy: (Math.random()-0.5)*3, life: 15, color: '#00ffcc', size: 4 });
+      }
+    }
+    if (c.dashCd > 0) c.dashCd--;
+    c.x = Math.max(15, Math.min(W - c.w - 15, c.x));
+
+    if (c.attackTimer > 0) { c.attackTimer--; c.punchFrame = 14 - c.attackTimer; }
+    if (c.hurtTimer > 0) c.hurtTimer--;
+
+    if (S.boss) {
+      const b = S.boss;
+      b.anim += 0.1;
+      if (b.hitTimer > 0) { b.hitTimer--; b.x += b.knockback; b.knockback *= 0.8; }
+      b.x = Math.max(15, Math.min(W - b.w - 15, b.x));
+      if (b.attackCd > 0) b.attackCd--;
+      if (b.spitCd > 0) b.spitCd--;
+
+      if (b.spitCd <= 0) {
+        b.spitCd = 120 + Math.random()*60;
+        const dir = Math.sign((c.x + c.w/2) - (b.x + b.w/2)) || 1;
+        const count = b.bossType === 'terminator' ? 7 : 4;
+        for (let i = -Math.floor(count/2); i <= Math.floor(count/2); i++) {
+          S.enemies.push({ x: b.x + b.w/2, y: b.y + b.h/2, w: 20, h: 20, hp: 1, maxHp: 1, vx: dir * (4 + Math.abs(i)*1.5), vy: -8 + Math.abs(i)*2, hitTimer: 0, knockback: 0, anim: 0, type: 'seed', attackCd: 0, isSeed: true });
+        }
+        beep(500, 0.1, 'square', 0.08);
+      }
+      
+      if (b.hasGranddaughter && !b.granddaughterSpawned) {
+        b.granddaughterSpawned = true;
+        S.enemies.push({ x: b.x + b.w + 20, y: GROUND - 60, w: 60, h: 60, hp: 6, maxHp: 6, vx: -2, hitTimer: 0, knockback: 0, anim: 0, type: 'granddaughter', attackCd: 0 });
+      }
+      
+      if (b.attackCd <= 0) {
+        b.attackCd = 250;
+        if (S.enemies.filter(e => !e.isSeed).length < 2) { spawnEnemy(); beep(300, 0.2, 'sawtooth', 0.1); }
+      }
+      
+      const dx = Math.abs((b.x + b.w/2) - (c.x + c.w/2));
+      const dy = Math.abs((b.y + b.h/2) - (c.y + c.h/2));
+      if (dx < 100 && dy < 110 && c.hurtTimer === 0 && c.invuln === 0 && c.invincibleTimer === 0) {
+        c.hurtTimer = 40; c.invuln = 50;
+        S.hp--; S.shake = 14; S.flash = 12; S.slowmo = 15;
+        vibrate([30, 20, 30]);
+        beep(60, 0.2, 'sawtooth', 0.2); renderHp();
+        if (S.hp <= 0) { gameOver(); return; }
+      }
+    }
+
+    for (let i = S.enemies.length - 1; i >= 0; i--) {
+      const en = S.enemies[i];
+      en.anim += 0.15;
+      if (en.isSeed) {
+        en.x += en.vx; en.y += en.vy; en.vy += 0.5;
+        if (en.y > GROUND - 20) { S.enemies.splice(i, 1); continue; }
+        const dx = Math.abs(en.x - (c.x + c.w/2));
+        const dy = Math.abs(en.y - (c.y + c.h/2));
+        if (dx < 40 && dy < 40 && c.invuln === 0 && c.invincibleTimer === 0) {
+          S.enemies.splice(i, 1);
+          c.hurtTimer = 40; c.invuln = 50;
+          S.hp--; S.shake = 10; S.flash = 10; S.slowmo = 12;
+          vibrate(30);
+          beep(80, 0.15, 'square', 0.15); renderHp();
+          if (S.hp <= 0) { gameOver(); return; }
+        }
+        continue;
+      }
+      if (en.hitTimer > 0) { en.hitTimer--; en.x += en.knockback; en.knockback *= 0.8; }
+      else {
+        const dir = Math.sign((c.x + c.w/2) - (en.x + en.w/2));
+        const speedMul = en.type === 'granddaughter' ? 2 : 1.2;
+        en.x += dir * speedMul * S.difficulty;
+      }
+      if (en.attackCd > 0) en.attackCd--;
+      const dx = Math.abs((en.x + en.w/2) - (c.x + c.w/2));
+      const dy = Math.abs((en.y + en.h/2) - (c.y + c.h/2));
+      if (dx < 70 && dy < 70 && en.attackCd === 0 && c.hurtTimer === 0 && c.invuln === 0 && c.invincibleTimer === 0) {
+        en.attackCd = 100;
+        c.hurtTimer = 40; c.invuln = 40;
+        S.hp--; S.shake = 14; S.flash = 12; S.slowmo = 10;
+        vibrate([30, 20, 30]);
+        beep(60, 0.2, 'sawtooth', 0.2); renderHp();
+        for (let k = 0; k < 10; k++) {
+          S.sparks.push({ x: c.x + c.w/2, y: c.y + c.h/2, vx: -c.facing * (3 + Math.random()*5), vy: -2 + Math.random()*4, life: 25 + Math.random()*15, size: 2 + Math.random()*3, color: '#ff2a2a' });
+        }
+        if (S.hp <= 0) { gameOver(); return; }
+      }
+      if (en.x < -200 || en.x > W + 200) S.enemies.splice(i, 1);
+    }
+
+    for (let i = S.pickups.length - 1; i >= 0; i--) {
+      const p = S.pickups[i];
+      p.bob += 0.1;
+      const dx = Math.abs((c.x + c.w/2) - p.x);
+      const dy = Math.abs((c.y + c.h/2) - p.y);
+      if (dx < 50 && dy < 70) {
+        if (p.type === 'chips') { S.score += 5; if (S.hp < S.maxHp) { S.hp++; renderHp(); } beep(600, 0.12, 'sine', 0.12); spawnFloatText('+5 🍟', p.x, p.y, '#ffaa00'); }
+        else if (p.type === 'gazirovka') { c.speedTimer = 300; c.invincibleTimer = 180; beep(900, 0.15, 'sine', 0.12); spawnFloatText('🥤 ГАЗЯВА!', p.x, p.y, '#00ffcc', 22); }
+        else if (p.type === 'kirieshki') {
+          S.shake = 15; vibrate([50, 30, 50]);
+          for (let j = S.enemies.length - 1; j >= 0; j--) {
+            if (!S.enemies[j].isSeed) {
+              S.score += 10; S.killsThisWave++;
+              S.bloodStains.push({ x: S.enemies[j].x + S.enemies[j].w/2, y: GROUND - 10, r: 15, alpha: 0.6 });
+              for (let k = 0; k < 8; k++) {
+                S.sparks.push({ x: S.enemies[j].x + S.enemies[j].w/2, y: S.enemies[j].y + S.enemies[j].h/2, vx: (Math.random()-0.5)*10, vy: -Math.random()*8, life: 25, size: 3, color: '#ffaa00' });
+              }
+              S.enemies.splice(j, 1);
+            }
+          }
+          beep(200, 0.3, 'sawtooth', 0.2);
+          spawnFloatText('💥 КИРИЕШКИ!', p.x, p.y, '#ff2a2a', 28);
+          updateUI();
+        }
+        S.pickups.splice(i, 1);
+        updateUI();
+      }
+    }
+
+    for (let i = S.particles.length - 1; i >= 0; i--) { const p = S.particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.life--; if (p.life <= 0) S.particles.splice(i, 1); }
+    for (let i = S.sparks.length - 1; i >= 0; i--) { const b = S.sparks[i]; b.x += b.vx; b.y += b.vy; b.vy += 0.4; b.vx *= 0.98; b.life--; if (b.life <= 0) S.sparks.splice(i, 1); }
+    for (let i = S.floatTexts.length - 1; i >= 0; i--) { const t = S.floatTexts[i]; t.y -= 1.5; t.life--; if (t.life <= 0) S.floatTexts.splice(i, 1); }
+    for (let i = S.bloodStains.length - 1; i >= 0; i--) { S.bloodStains[i].alpha -= 0.0005; if (S.bloodStains[i].alpha <= 0) S.bloodStains.splice(i, 1); }
+
+    if (!S.boss && S.bossWarning <= 0) {
+      S.spawnTimer--;
+      if (S.spawnTimer <= 0) {
+        spawnEnemy();
+        S.spawnTimer = Math.max(50, 130 - S.difficulty * 10);
+        if (Math.random() < 0.15 * S.difficulty) spawnEnemy();
+      }
+      S.pickupTimer--;
+      if (S.pickupTimer <= 0 && S.pickups.length < 3) {
+        const rnd = Math.random();
+        let type = 'chips';
+        if (rnd < 0.5) type = 'chips';
+        else if (rnd < 0.85) type = 'gazirovka';
+        else type = 'kirieshki';
+        S.pickups.push({ x: 100 + Math.random() * (W-200), y: GROUND - 30, type: type, bob: 0 });
+        S.pickupTimer = 200 + Math.random()*100;
+      }
+    }
+
+    if (!S.boss && S.bossWarning <= 0 && S.killsThisWave >= S.killsForNextWave) {
+      if (S.wave % 3 === 0) {
+        if (storyStage === 4 && !S.boss) {
+          spawnFinalBoss();
+        } else {
+          spawnBoss();
+        }
+      } else {
+        S.wave++;
+        S.killsThisWave = 0;
+        S.killsForNextWave = 4 + S.wave * 2;
+        updateUI();
+        spawnFloatText('ВОЛНА ' + S.wave + '!', W/2, H/3, '#ffcc00', 40);
+        
+        if (storyStage === 1 || storyStage === 2 || storyStage === 3) {
+          afterWave();
+        }
+      }
+    }
+
+    if (S.shake > 0) S.shake *= 0.85;
+    if (S.flash > 0) S.flash--;
+    S.bgOffset = (S.bgOffset + 1) % 200;
+  }
+
+  function gameOver() {
+    S.running = false;
+    beep(50, 0.5, 'sawtooth', 0.2);
+    vibrate([100, 50, 100, 50, 200]);
+    const existing = document.querySelector('.msg');
+    if (existing) existing.remove();
+    const div = document.createElement('div');
+    div.className = 'msg';
+    div.innerHTML = `
+      <h1>КОТА СЛИЛИ</h1>
+      <p>Роботы оказались сильнее.<br><br>
+      Очков: <b style="color:#00ffcc">${S.score}</b><br>
+      Волна: <b style="color:#ffcc00">${S.wave}</b><br>
+      Прожил: <b style="color:#00ffcc">${Math.floor(S.time/60)}</b> сек</p>
+      <p style="color:#666;font-size:0.9em">— Кира где-то вздыхает —</p>
+      <button id="againBtn">ЕЩЁ РАЗ</button>
+    `;
+    gameEl.appendChild(div);
+    document.getElementById('againBtn').addEventListener('click', () => { div.remove(); location.reload(); });
+  }
+
+  function draw() {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#050510'); bg.addColorStop(0.6, '#0a0a20'); bg.addColorStop(1, '#0a0a12');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    // Параллакс фоновых зданий
+    for (let i = 0; i < 5; i++) {
+      const bw = 120 + (i * 40) % 80;
+      const bh = 200 + (i * 90) % 250;
+      const bx = ((i * 200 + S.bgOffset * 0.1) % (W + 300)) - 150;
+      ctx.fillStyle = '#0a0515';
+      ctx.fillRect(bx, H - bh - 70, bw, bh);
+      // Окна в фоне
+      ctx.fillStyle = 'rgba(255, 200, 100, 0.05)';
+      for (let wy = H - bh - 50; wy < H - 80; wy += 40) {
+        for (let wx = bx + 10; wx < bx + bw - 10; wx += 20) {
+          ctx.fillRect(wx, wy, 8, 12);
+        }
+      }
+    }
+
+    // Неоновые вывески
+    for (let i = 0; i < 15; i++) {
+      const x = ((i * 127 + S.bgOffset * 0.2) % (W + 200)) - 100;
+      const y = 60 + (i * 37) % 200;
+      const colors = ['#ff00aa', '#00ffcc', '#ffcc00', '#00aaff'];
+      ctx.fillStyle = colors[i % 4];
+      ctx.globalAlpha = 0.15 + Math.sin(S.time*0.02 + i)*0.1;
+      ctx.fillRect(x, y, 4, 30 + (i%3)*20);
+      ctx.globalAlpha = 1;
+    }
+
+    // Пол
+    const floorGrad = ctx.createLinearGradient(0, GROUND, 0, H);
+    floorGrad.addColorStop(0, '#1a1a2e'); floorGrad.addColorStop(1, '#0a0a12');
+    ctx.fillStyle = floorGrad; ctx.fillRect(0, GROUND, W, H - GROUND);
+
+    // Неоновая линия пола
+    ctx.strokeStyle = S.boss ? '#ff2a2a' : '#00ffcc';
+    ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 15; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, GROUND); ctx.lineTo(W, GROUND); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    for (const b of S.bloodStains) {
+      ctx.globalAlpha = b.alpha; ctx.fillStyle = '#8a0000';
+      ctx.beginPath(); ctx.ellipse(b.x, b.y, b.r, b.r * 0.4, 0, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for (const b of S.sparks) {
+      ctx.globalAlpha = Math.min(1, b.life / 20); ctx.fillStyle = b.color;
+      ctx.shadowColor = b.color; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.size, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+
+    for (const p of S.pickups) {
+      const y = p.y + Math.sin(p.bob) * 6;
+      if (p.type === 'chips') drawChips(p.x, y);
+      else if (p.type === 'gazirovka') drawGazirovka(p.x, y);
+      else if (p.type === 'kirieshki') drawKirieshki(p.x, y);
+    }
+
+    for (const en of S.enemies) { if (en.isSeed) drawSeed(en); else drawEnemy(en); }
+    if (S.boss) drawBoss(S.boss);
+    drawCat();
+
+    for (const p of S.particles) {
+      ctx.globalAlpha = p.life / 30; ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for (const t of S.floatTexts) {
+      ctx.globalAlpha = Math.min(1, t.life / t.maxLife * 1.5);
+      ctx.font = `bold ${t.size}px "Courier New"`; ctx.fillStyle = t.color; ctx.textAlign = 'center';
+      ctx.shadowColor = t.color; ctx.shadowBlur = 10;
+      ctx.fillText(t.text, t.x, t.y);
+      ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1; ctx.textAlign = 'left';
+
+    if (S.flash > 0) { ctx.fillStyle = `rgba(255,0,0,${S.flash / 40})`; ctx.fillRect(0, 0, W, H); }
+    if (S.slowmo > 0) { ctx.fillStyle = 'rgba(100, 0, 0, 0.15)'; ctx.fillRect(0, 0, W, H); }
+
+    if (S.cat.speedTimer > 0) {
+      ctx.font = 'bold 14px "Courier New"'; ctx.fillStyle = '#00ffcc'; ctx.textAlign = 'center';
+      ctx.fillText('🥤 ГАЗЯВА ' + Math.ceil(S.cat.speedTimer/60) + 'с', W/2, 30); ctx.textAlign = 'left';
+    }
+    if (S.combo >= 2) {
+      ctx.font = 'bold 26px "Courier New"'; ctx.fillStyle = '#ffcc00'; ctx.textAlign = 'center';
+      ctx.shadowColor = '#ffaa00'; ctx.shadowBlur = 15;
+      ctx.fillText('КОМБО x' + S.combo, W/2, H - 60);
+      ctx.shadowBlur = 0; ctx.textAlign = 'left';
+    }
+    if (S.bossWarning > 0) {
+      ctx.fillStyle = `rgba(255, 0, 0, ${Math.sin(S.time*0.3)*0.15 + 0.15})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.font = 'bold 40px "Courier New"'; ctx.fillStyle = '#ff2a2a'; ctx.textAlign = 'center';
+      ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 30;
+      ctx.fillText('БАБКА ИДЁТ!', W/2, H/2);
+      ctx.shadowBlur = 0; ctx.textAlign = 'left';
+    }
+  }
+
+  function drawCat() {
+    const c = S.cat;
+    const t = S.time;
+    ctx.save();
+    const shakeX = (Math.random()-0.5)*S.shake;
+    const shakeY = (Math.random()-0.5)*S.shake;
+    ctx.translate(c.x + c.w/2 + shakeX, c.y + c.h/2 + shakeY);
+    if (c.invuln > 0 && Math.floor(c.invuln/4)%2===0) ctx.globalAlpha = 0.5;
+    if (c.invincibleTimer > 0) { ctx.shadowColor = '#00ffcc'; ctx.shadowBlur = 25; }
+    if (c.facing < 0) ctx.scale(-1, 1);
+    if (c.dashTimer > 0) { ctx.globalAlpha *= 0.7; ctx.fillStyle = 'rgba(0, 255, 204, 0.3)'; ctx.fillRect(-c.w/2 - 20, -c.h/2, 20, c.h); ctx.globalAlpha = 1; }
+
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.beginPath(); ctx.ellipse(0, c.h/2 + 6, c.w/2, 8, 0, 0, Math.PI*2); ctx.fill();
+
+    ctx.strokeStyle = '#5a5a5a'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-c.w/2 + 10, 10);
+    const wag = Math.sin(t*0.15) * 15;
+    ctx.quadraticCurveTo(-c.w/2 - 30, -10 + wag, -c.w/2 - 15, -40); ctx.stroke();
+
+    ctx.fillStyle = '#1a1a2e';
+    ctx.beginPath(); ctx.roundRect(-c.w/2 + 10, -c.h/2 + 20, c.w - 20, c.h - 20, 20); ctx.fill();
+    ctx.fillStyle = '#ff2a2a';
+    ctx.fillRect(-c.w/2 + 20, -c.h/2 + 30, c.w - 40, 3);
+    ctx.fillRect(-c.w/2 + 20, -c.h/2 + 38, c.w - 40, 3);
+    ctx.fillRect(-c.w/2 + 20, -c.h/2 + 46, c.w - 40, 3);
+    ctx.fillStyle = '#2a2a4a';
+    ctx.beginPath(); ctx.roundRect(-c.w/2 + 15, -c.h/2 + 55, c.w - 30, c.h - 60, 12); ctx.fill();
+    ctx.strokeStyle = '#666'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, -c.h/2 + 58); ctx.lineTo(0, c.h/2 - 10); ctx.stroke();
+
+    ctx.fillStyle = '#5a5a5a';
+    ctx.beginPath(); ctx.roundRect(-c.w/2 + 10, -c.h/2, c.w - 20, 50, 20); ctx.fill();
+
+    ctx.fillStyle = '#5a5a5a';
+    ctx.beginPath(); ctx.moveTo(-c.w/2 + 20, -c.h/2 + 5); ctx.lineTo(-c.w/2 + 5, -c.h/2 - 25); ctx.lineTo(-c.w/2 + 40, -c.h/2 + 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(c.w/2 - 20, -c.h/2 + 5); ctx.lineTo(c.w/2 - 5, -c.h/2 - 25); ctx.lineTo(c.w/2 - 40, -c.h/2 + 2); ctx.fill();
+    ctx.fillStyle = '#ff8a9f';
+    ctx.beginPath(); ctx.moveTo(-c.w/2 + 22, -c.h/2 + 4); ctx.lineTo(-c.w/2 + 12, -c.h/2 - 15); ctx.lineTo(-c.w/2 + 36, -c.h/2 + 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(c.w/2 - 22, -c.h/2 + 4); ctx.lineTo(c.w/2 - 12, -c.h/2 - 15); ctx.lineTo(c.w/2 - 36, -c.h/2 + 2); ctx.fill();
+
+    ctx.fillStyle = '#1a1a1a';
+    ctx.beginPath(); ctx.arc(0, -c.h/2 + 5, 24, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#0a0a0a';
+    ctx.beginPath(); ctx.ellipse(12, -c.h/2 + 6, 22, 7, 0.2, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ffcc00';
+    ctx.beginPath(); ctx.arc(0, -c.h/2 - 18, 3, 0, Math.PI*2); ctx.fill();
+
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.ellipse(-15, -c.h/2 + 22, 8, 5, -0.1, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(15, -c.h/2 + 22, 8, 5, 0.1, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.ellipse(-13, -c.h/2 + 23, 3, 4, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(17, -c.h/2 + 23, 3, 4, 0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-22, -c.h/2 + 15); ctx.lineTo(-8, -c.h/2 + 17); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(22, -c.h/2 + 15); ctx.lineTo(8, -c.h/2 + 17); ctx.stroke();
+
+    ctx.fillStyle = '#ff6b8a';
+    ctx.beginPath(); ctx.arc(0, -c.h/2 + 32, 4, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-12, -c.h/2 + 38); ctx.lineTo(12, -c.h/2 + 38); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(-10, -c.h/2 + 38); ctx.lineTo(-8, -c.h/2 + 44); ctx.lineTo(-6, -c.h/2 + 38); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(10, -c.h/2 + 38); ctx.lineTo(8, -c.h/2 + 44); ctx.lineTo(6, -c.h/2 + 38); ctx.fill();
+    ctx.fillStyle = '#ffcc00';
+    ctx.beginPath(); ctx.moveTo(-2, -c.h/2 + 38); ctx.lineTo(0, -c.h/2 + 45); ctx.lineTo(2, -c.h/2 + 38); ctx.fill();
+
+    ctx.fillStyle = '#222';
+    ctx.beginPath(); ctx.ellipse(c.w/2 - 5, 20, 4, 6, 0.3, 0, Math.PI*2); ctx.fill();
+
+    ctx.strokeStyle = '#aaa'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-20, -c.h/2 + 28); ctx.lineTo(-45, -c.h/2 + 25);
+    ctx.moveTo(-20, -c.h/2 + 34); ctx.lineTo(-45, -c.h/2 + 38);
+    ctx.moveTo(20, -c.h/2 + 28); ctx.lineTo(45, -c.h/2 + 25);
+    ctx.moveTo(20, -c.h/2 + 34); ctx.lineTo(45, -c.h/2 + 38);
+    ctx.stroke();
+
+    const punchOff = c.attackTimer > 0 ? Math.sin(c.punchFrame/14*Math.PI) * 50 : 0;
+    ctx.fillStyle = '#2a2a3a';
+    ctx.beginPath(); ctx.roundRect(-c.w/2 + 15, c.h/2 - 20, 25, 20, 8); ctx.fill();
+    ctx.fillStyle = '#5a5a5a';
+    ctx.beginPath(); ctx.arc(c.w/2 - 10 + punchOff, 10, 16, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#7a7a7a';
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(c.w/2 - 14 + punchOff + i*8, 4, 3, 0, Math.PI*2); ctx.fill(); }
+
+    if (c.weapon === 'bat') {
+      ctx.save(); ctx.translate(c.w/2 - 5, 5);
+      ctx.rotate(c.attackTimer > 0 ? -1.2 + (c.punchFrame/14)*2.5 : -0.3);
+      ctx.fillStyle = '#8a5a2a'; ctx.shadowColor = '#ffcc00'; ctx.shadowBlur = 10;
+      ctx.fillRect(0, -6, 70, 12);
+      ctx.fillStyle = '#6a3a1a'; ctx.fillRect(0, -6, 15, 12);
+      ctx.fillStyle = '#ddd';
+      for (let i = 0; i < 4; i++) { ctx.fillRect(30 + i*10, -10, 3, 5); ctx.fillRect(30 + i*10, 5, 3, 5); }
+      ctx.shadowBlur = 0; ctx.restore();
+    } else if (c.weapon === 'katana') {
+      ctx.save(); ctx.translate(c.w/2 - 5, 5);
+      ctx.rotate(c.attackTimer > 0 ? -1.4 + (c.punchFrame/14)*2.8 : -0.4);
+      ctx.fillStyle = '#ddd'; ctx.shadowColor = '#00ffcc'; ctx.shadowBlur = 15;
+      ctx.fillRect(0, -3, 80, 4);
+      ctx.fillStyle = '#111'; ctx.fillRect(-10, -5, 15, 8);
+      ctx.shadowBlur = 0; ctx.restore();
+    } else if (c.weapon === 'flamethrower') {
+      ctx.save(); ctx.translate(c.w/2 - 5, 5);
+      ctx.rotate(c.attackTimer > 0 ? -0.8 + (c.punchFrame/14)*1.8 : -0.2);
+      ctx.fillStyle = '#555';
+      ctx.fillRect(0, -8, 50, 14);
+      ctx.fillStyle = '#aa2a2a';
+      ctx.fillRect(0, -8, 15, 14);
+      if (c.attackTimer > 0) {
+        for (let i = 0; i < 5; i++) {
+          ctx.fillStyle = ['#ff2a2a', '#ff8c00', '#ffcc00'][i%3];
+          ctx.shadowColor = '#ff8c00'; ctx.shadowBlur = 20;
+          ctx.beginPath();
+          ctx.arc(55 + i*8, -1, 6 + Math.random()*4, 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+      ctx.shadowBlur = 0; ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawEnemy(en) {
+    if (en.isSeed) return;
+    ctx.save();
+    ctx.translate(en.x + en.w/2, en.y + en.h/2);
+    if (en.hitTimer > 0) ctx.globalAlpha = 0.6;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.beginPath(); ctx.ellipse(0, en.h/2 + 6, en.w/2, 8, 0, 0, Math.PI*2); ctx.fill();
+
+    if (en.type === 'granddaughter') {
+      ctx.fillStyle = '#cc2a2a'; ctx.beginPath(); ctx.arc(0, -en.h/2 + 20, 22, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#e8c8a8'; ctx.beginPath(); ctx.ellipse(0, -en.h/2 + 20, 16, 18, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#ff0000'; ctx.shadowColor = '#ff0000'; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(-6, -en.h/2 + 18, 3, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(6, -en.h/2 + 18, 3, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ccc'; ctx.fillRect(15, -5, 25, 3);
+      ctx.fillStyle = '#8a5a2a'; ctx.fillRect(5, -7, 12, 8);
+      ctx.fillStyle = '#aa2a2a'; ctx.beginPath(); ctx.roundRect(-20, -en.h/2 + 40, 40, en.h - 40, 10); ctx.fill();
+    } else {
+      const isTank = en.type === 'tank';
+      const bodyColor = isTank ? '#5a2a2a' : '#2a3a4a';
+      const headColor = isTank ? '#8a4a4a' : '#4a5a6a';
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath(); ctx.roundRect(-en.w/2 + 10, -en.h/2 + 20, en.w - 20, en.h - 20, 15); ctx.fill();
+      ctx.fillStyle = '#666';
+      for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(-en.w/2 + 20 + i*20, -en.h/2 + 35, 3, 0, Math.PI*2); ctx.fill(); }
+      ctx.strokeStyle = '#aaa'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -en.h/2 + 5); ctx.lineTo(0, -en.h/2 - 20); ctx.stroke();
+      ctx.fillStyle = '#ff2a2a'; ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 15;
+      ctx.beginPath(); ctx.arc(0, -en.h/2 - 22, 4, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = headColor;
+      ctx.beginPath(); ctx.roundRect(-en.w/2 + 15, -en.h/2 + 0, en.w - 30, 45, 10); ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.beginPath(); ctx.roundRect(-en.w/2 + 20, -en.h/2 + 12, en.w - 40, 14, 4); ctx.fill();
+      ctx.fillStyle = '#ff2a2a'; ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(-10, -en.h/2 + 19, 4, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(10, -en.h/2 + 19, 4, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-12 + i*8, -en.h/2 + 32); ctx.lineTo(-12 + i*8, -en.h/2 + 40); ctx.stroke(); }
+      ctx.fillStyle = headColor;
+      ctx.beginPath(); ctx.roundRect(-en.w/2, -10, 14, 40, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(en.w/2 - 14, -10, 14, 40, 5); ctx.fill();
+      const hpW = en.w - 20;
+      ctx.fillStyle = '#000'; ctx.fillRect(-hpW/2, -en.h/2 - 15, hpW, 6);
+      ctx.fillStyle = isTank ? '#ff2a2a' : '#ffcc00';
+      ctx.fillRect(-hpW/2, -en.h/2 - 15, hpW * (en.hp / en.maxHp), 6);
+      const legOff = Math.sin(en.anim * 2) * 4;
+      ctx.fillStyle = '#1a1a2a';
+      ctx.beginPath(); ctx.roundRect(-en.w/2 + 15, en.h/2 - 15 + legOff, 18, 20, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(en.w/2 - 33, en.h/2 - 15 - legOff, 18, 20, 5); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawBoss(b) {
+    ctx.save();
+    ctx.translate(b.x + b.w/2, b.y + b.h/2);
+    if (b.hitTimer > 0) ctx.globalAlpha = 0.7;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.beginPath(); ctx.ellipse(0, b.h/2 + 10, b.w/2, 12, 0, 0, Math.PI*2); ctx.fill();
+
+    const isTerm = b.bossType === 'terminator';
+    const scarfColor = isTerm ? '#ff2a2a' : '#cc2a2a';
+    const dressColor = isTerm ? '#2a0a0a' : '#6a4a8a';
+
+    if (isTerm) { ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 30; }
+    ctx.fillStyle = scarfColor;
+    ctx.beginPath(); ctx.arc(0, -b.h/2 + 50, 55, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = scarfColor;
+    ctx.beginPath(); ctx.arc(-45, -b.h/2 + 20, 12, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = isTerm ? '#c8a888' : '#e8c8a8';
+    ctx.beginPath(); ctx.ellipse(0, -b.h/2 + 50, 35, 40, 0, 0, Math.PI*2); ctx.fill();
+
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+    ctx.fillStyle = isTerm ? 'rgba(255,0,0,0.7)' : 'rgba(200,220,255,0.5)';
+    ctx.beginPath(); ctx.arc(-14, -b.h/2 + 50, 12, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(14, -b.h/2 + 50, 12, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-2, -b.h/2 + 50); ctx.lineTo(2, -b.h/2 + 50); ctx.stroke();
+
+    ctx.fillStyle = isTerm ? '#ff0000' : '#000';
+    if (isTerm) { ctx.shadowColor = '#ff0000'; ctx.shadowBlur = 15; }
+    ctx.beginPath(); ctx.arc(-14, -b.h/2 + 50, 3, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(14, -b.h/2 + 50, 3, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = '#8a2a2a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, -b.h/2 + 70, 12, 0, Math.PI); ctx.stroke();
+
+    ctx.fillStyle = dressColor;
+    ctx.beginPath(); ctx.roundRect(-b.w/2 + 20, -b.h/2 + 85, b.w - 40, b.h - 90, 30); ctx.fill();
+    ctx.fillStyle = '#aaa';
+    ctx.beginPath(); ctx.roundRect(-b.w/2 + 40, -b.h/2 + 110, b.w - 80, b.h - 130, 15); ctx.fill();
+
+    ctx.fillStyle = isTerm ? '#c8a888' : '#e8c8a8';
+    ctx.beginPath(); ctx.ellipse(-b.w/2 + 10, -b.h/2 + 130, 18, 30, 0.2, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(b.w/2 - 10, -b.h/2 + 130, 18, 30, -0.2, 0, Math.PI*2); ctx.fill();
+
+    if (isTerm) {
+      ctx.save();
+      ctx.translate(b.w/2 - 10, -b.h/2 + 120);
+      ctx.rotate(0.3);
+      ctx.fillStyle = '#333';
+      ctx.fillRect(0, -3, 60, 6);
+      ctx.fillStyle = '#ff2a2a'; ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.arc(60, 0, 6, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    // Полоска здоровья босса (закреплена сверху)
+    const barW = Math.min(W - 100, 600);
+    const barX = W/2 - barW/2;
+    const barY = 85; // под HUD
+    ctx.fillStyle = 'rgba(0,0,0,0.9)';
+    ctx.fillRect(barX - 6, barY - 6, barW + 12, 32);
+    ctx.strokeStyle = isTerm ? '#ff2a2a' : '#ff6644';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(barX - 6, barY - 6, barW + 12, 32);
+    
+    ctx.fillStyle = '#2a1a1a'; ctx.fillRect(barX, barY, barW, 20);
+    ctx.fillStyle = isTerm ? '#ff2a2a' : '#ff6644';
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 15;
+    ctx.fillRect(barX, barY, barW * (b.hp / b.maxHp), 20);
+    ctx.shadowBlur = 0;
+    
+    ctx.font = 'bold 18px "Courier New"'; 
+    ctx.fillStyle = '#fff'; 
+    ctx.textAlign = 'center';
+    ctx.shadowColor = '#000'; ctx.shadowBlur = 4;
+    ctx.fillText(isTerm ? '👵 БАБКА-ТЕРМИНАТОР' : '👵 БАБКА С СЕМКАМИ', W/2, barY - 15);
+    ctx.shadowBlur = 0; 
+    ctx.textAlign = 'left';
+  }
+
+  function drawSeed(s) {
+    ctx.save(); ctx.translate(s.x, s.y);
+    ctx.fillStyle = '#2a2a2a'; ctx.shadowColor = '#666'; ctx.shadowBlur = 5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 5, 8, 0, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawChips(x, y) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.shadowColor = '#ffcc00'; ctx.shadowBlur = 15;
+    ctx.fillStyle = '#ff6b00';
+    ctx.beginPath(); ctx.roundRect(-16, -22, 32, 44, 4); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px "Courier New"'; ctx.textAlign = 'center';
+    ctx.fillText('90-е', 0, -6);
+    ctx.font = 'bold 9px "Courier New"'; ctx.fillText('ЧИПСЫ', 0, 6);
+    ctx.fillStyle = '#ffaa00';
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) { ctx.lineTo(-16 + i*6.4, -22); ctx.lineTo(-13 + i*6.4, -26); }
+    ctx.lineTo(16, -22); ctx.lineTo(-16, -22); ctx.fill();
+    ctx.restore(); ctx.textAlign = 'left';
+  }
+
+  function drawGazirovka(x, y) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.shadowColor = '#00ffcc'; ctx.shadowBlur = 20;
+    ctx.fillStyle = '#0088aa';
+    ctx.beginPath(); ctx.roundRect(-10, -18, 20, 36, 3); ctx.fill();
+    ctx.fillStyle = '#00ffcc'; ctx.fillRect(-10, -18, 20, 5); ctx.fillRect(-10, 13, 20, 5);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 8px "Courier New"'; ctx.textAlign = 'center';
+    ctx.fillText('ГАЗ', 0, -2); ctx.fillText('ВОДА', 0, 6);
+    ctx.fillStyle = '#ffcc00'; ctx.fillRect(-6, -22, 12, 5);
+    ctx.restore(); ctx.textAlign = 'left';
+  }
+
+  function drawKirieshki(x, y) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.shadowColor = '#ff2a2a'; ctx.shadowBlur = 20;
+    ctx.fillStyle = '#aa2a2a';
+    ctx.beginPath(); ctx.roundRect(-18, -22, 36, 44, 3); ctx.fill();
+    ctx.fillStyle = '#ffcc00'; ctx.fillRect(-18, -22, 36, 8);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 8px "Courier New"'; ctx.textAlign = 'center';
+    ctx.fillText('КИРИ', 0, -6); ctx.fillText('ЕШКИ', 0, 4);
+    ctx.fillStyle = '#ffaa00'; ctx.font = 'bold 7px "Courier New"'; ctx.fillText('90-е', 0, 14);
+    ctx.fillStyle = '#aa2a2a';
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) { ctx.lineTo(-18 + i*7.2, 22); ctx.lineTo(-15 + i*7.2, 26); }
+    ctx.lineTo(18, 22); ctx.lineTo(-18, 22); ctx.fill();
+    ctx.restore(); ctx.textAlign = 'left';
+  }
+
+  function startGameFromMenu() {
+    const existing = document.querySelector('.msg');
+    if (existing) existing.remove();
+    startStory();
+  }
+
+  resizeCanvas();
+  reset();
+  S.running = false;
+  updateRotateOverlay();
+
+  const startDiv = document.createElement('div');
+  startDiv.className = 'msg';
+  startDiv.innerHTML = `
+    <h1>КОТ ИЗ 90-Х</h1>
+    <p style="color:#00ffcc;font-size:1.1em;margin-bottom:12px">ПРЕДАТЕЛЬСТВО БАБКИ</p>
+    <p style="font-size:14px;color:#ccc;max-width:600px;line-height:1.7">
+      Ты — дворовый кот из лихих 90-х.<br>
+      Через сломанный холодильник ты попал в киберпанк-город 2077 года.<br>
+      Здесь роботы-гопники, бабки с семками и... загадочная девка в капюшоне.<br><br>
+      <span style="color:#ff2a2a">Пройди все волны, раскрой тайну портала и победи главного злодея!</span>
+    </p>
+    <p style="color:#666;font-size:0.85em">
+      ${isMobile ? '<b>ТАП</b> по экрану — удар · кнопки внизу' : '<b>ЛКМ</b> — удар · <b>ПРОБЕЛ</b> — рывок · <b>A/D</b> — ходить'}
+    </p>
+    <button id="startBtn">НАЧАТЬ ИСТОРИЮ</button>
+  `;
+  gameEl.appendChild(startDiv);
+  document.getElementById('startBtn').addEventListener('click', startGameFromMenu);
+
+  if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
+      if (w < 2*r) r = w/2; if (h < 2*r) r = h/2;
+      this.moveTo(x+r,y);
+      this.lineTo(x+w-r,y); this.quadraticCurveTo(x+w,y,x+w,y+r);
+      this.lineTo(x+w,y+h-r); this.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+      this.lineTo(x+r,y+h); this.quadraticCurveTo(x,y+h,x,y+h-r);
+      this.lineTo(x,y+r); this.quadraticCurveTo(x,y,x+r,y);
+      return this;
+    };
+  }
+
+  function loop() { update(); draw(); requestAnimationFrame(loop); }
+  loop();
+})();
+</script>
+</body>
+</html>
