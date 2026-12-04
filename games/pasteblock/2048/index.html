@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2048 — SpotPlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0714;--surface:#1a1130;--line:#33235c;--lime:#b6ff2e;--amber:#ffb02e;--magenta:#ff2e88;--cyan:#2ee6ff;--text:#f5f1ff;--muted:#a89ac9;--dim:#6f6191}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:radial-gradient(900px 600px at 50% -10%,#221238,var(--bg) 60%);color:var(--text);font-family:'Manrope',system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+header{width:min(94vw,460px);display:flex;align-items:center;gap:10px;padding:16px 0 10px}
+header h1{font-family:'Unbounded';font-weight:900;font-size:30px;background:linear-gradient(92deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;margin-right:auto}
+.hud{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 14px;text-align:center;min-width:82px}
+.hud span{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--dim);display:block}
+.hud b{font-family:'Unbounded';font-size:17px;font-weight:700}
+.hud.sc b{color:var(--lime)}.hud.bs b{color:var(--amber)}
+.hud b.pop{animation:pop .3s}
+@keyframes pop{40%{transform:scale(1.25)}}
+.bar{width:min(94vw,460px);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.bar p{font-size:12.5px;color:var(--muted);font-weight:700;flex:1}
+.sbtn{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-weight:800;font-size:12.5px;color:var(--text);transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.sbtn:hover{border-color:var(--lime);color:var(--lime)}
+.sbtn:disabled{opacity:.35;cursor:default}
+.sbtn:disabled:hover{border-color:var(--line);color:var(--text)}
+.sbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative;padding:4px 0 10px}
+#board{position:relative;width:min(92vw,58vh,440px);aspect-ratio:1;background:#150d28;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px #00000066;touch-action:none}
+.cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px}
+.cells div{background:#ffffff08;border-radius:10px;border:1px solid #ffffff0c}
+#tiles{position:absolute;inset:0}
+.tile{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:10px;font-family:'Unbounded';font-weight:700;transition:transform .12s ease-in-out;will-change:transform}
+.tile.noanim{transition:none}
+.tile.spawn{animation:spawn .18s}
+@keyframes spawn{from{scale:.3;opacity:0}to{scale:1;opacity:1}}
+.tile.merged{animation:merge .18s}
+@keyframes merge{40%{scale:1.18}}
+.v2{background:#3b2a63;color:#cbbfe8}.v4{background:#4a3580;color:#e4dcff}
+.v8{background:#7c3aed;color:#fff}.v16{background:#9d4bff;color:#fff}
+.v32{background:#ff2e88;color:#fff}.v64{background:#ff5c3d;color:#fff}
+.v128{background:#ffb02e;color:#0c0714}.v256{background:#ffd52e;color:#0c0714}
+.v512{background:#b6ff2e;color:#0c0714;box-shadow:0 0 18px #b6ff2e55}
+.v1024{background:#2ee6ff;color:#0c0714;box-shadow:0 0 22px #2ee6ff66}
+.v2048{background:linear-gradient(135deg,#b6ff2e,#2ee6ff);color:#0c0714;box-shadow:0 0 30px #b6ff2e88}
+.vbig{background:linear-gradient(135deg,#ff2e88,#8b5cf6);color:#fff;box-shadow:0 0 30px #ff2e8888}
+.ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#0c0714d9;backdrop-filter:blur(6px);border-radius:16px;animation:ovIn .3s}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+.panel{text-align:center;padding:20px;animation:panelIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes panelIn{from{opacity:0;transform:translateY(20px) scale(.95)}to{opacity:1;transform:none}}
+.panel h2{font-family:'Unbounded';font-weight:900;font-size:26px;margin-bottom:8px}
+.panel .big{font-family:'Unbounded';font-size:38px;font-weight:900;color:var(--lime);margin:4px 0 14px}
+.btn{display:inline-flex;font-weight:800;font-size:14px;border-radius:12px;padding:12px 24px;background:linear-gradient(92deg,#6d28d9,#d926a9);color:#fff;box-shadow:0 8px 22px #d926a94d;transition:.2s;margin:4px}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.btn.ghost{background:var(--surface);border:1px solid var(--line);box-shadow:none;color:var(--text)}
+footer{flex:none;padding:8px 0 14px;font-size:12px;color:var(--dim);font-weight:700;display:flex;gap:10px;align-items:center}
+.fbtn{width:38px;height:38px;border-radius:11px;background:var(--surface);border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;transition:.2s}
+.fbtn:hover{color:var(--text);border-color:var(--lime)}
+.fbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header>
+  <h1>2048</h1>
+  <div class="hud sc"><span>Счёт</span><b id="score">0</b></div>
+  <div class="hud bs"><span>Рекорд</span><b id="best">0</b></div>
+</header>
+<div class="bar">
+  <p>Соедини числа до <b style="color:var(--lime)">2048</b></p>
+  <button class="sbtn" id="undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg>Отмена</button>
+  <button class="sbtn" id="new"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.6M20 3v5h-5"/></svg>Заново</button>
+</div>
+<main>
+  <div id="board">
+    <div class="cells" id="cells"></div>
+    <div id="tiles"></div>
+    <div class="ov" id="win" hidden>
+      <div class="panel"><h2>🏆 2048 собран!</h2><div class="big" id="win-score">0</div>
+      <button class="btn" id="continue">Продолжить</button><button class="btn ghost" id="win-new">Заново</button></div>
+    </div>
+    <div class="ov" id="over" hidden>
+      <div class="panel"><h2>Ходов нет</h2><div class="big" id="final">0</div>
+      <button class="btn" id="again">↻ Ещё раз</button><button class="btn ghost" id="over-undo">Отменить ход</button></div>
+    </div>
+  </div>
+</main>
+<footer>
+  <button class="fbtn" id="mute" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6"/></svg></button>
+  <span>Стрелки / WASD / свайпы · Z — отмена · R — заново</span>
+</footer>
+<script>
+'use strict';
+const GID='2048';
+const send=(t,d={})=>{try{parent.postMessage(Object.assign({type:'spotplay:'+t,id:GID},d),'*')}catch(e){}};
+const $=s=>document.querySelector(s);
+const boardEl=$('#board'),tilesEl=$('#tiles');
+for(let i=0;i<16;i++)$('#cells').appendChild(document.createElement('div'));
+let tiles=new Map(),nextId=1,score=0,best=+(localStorage.getItem('sp.2048.best')||0),mode='play',won=false,anim=false,undoSnap=null,cs=0,gap=10;
+let muted=localStorage.getItem('sp.2048.mute')==='1';
+let AC=null,master=null;
+const audio=()=>{if(muted)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.55;master.connect(AC.destination)}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC};
+function beep(f,d=.08,type='square',v=.14,slide=0){const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
+const arp=(fs,gap=.09)=>fs.forEach((f,i)=>setTimeout(()=>beep(f,.13,'triangle',.16),i*gap*1000));
+function measure(){cs=(boardEl.clientWidth-gap*5)/4}
+const pos=i=>gap+i*(cs+gap);
+function tileClass(v){return 'tile '+(v<=2048?'v'+v:'vbig')}
+function fontSize(v){const d=String(v).length;return d<=2?cs*.42:d===3?cs*.34:cs*.26}
+function setPos(t,r,c){t.r=r;t.c=c;t.el.style.transform=`translate(${pos(c)}px,${pos(r)}px)`}
+function styleTile(t){t.el.style.width=cs+'px';t.el.style.height=cs+'px';t.el.style.fontSize=fontSize(t.v)+'px';t.el.textContent=t.v}
+function makeTile(v,r,c,spawn){const t={id:nextId++,v,r,c,merged:false,dead:false,el:document.createElement('div')};
+ t.el.className=tileClass(v)+(spawn?' spawn':'');styleTile(t);setPos(t,r,c);tilesEl.appendChild(t.el);tiles.set(t.id,t);return t}
+const tileAt=(r,c)=>{for(const t of tiles.values())if(!t.dead&&t.r===r&&t.c===c)return t;return null};
+function empties(){const occ=Array.from({length:4},()=>Array(4).fill(0));for(const t of tiles.values())if(!t.dead)occ[t.r][t.c]=1;
+ const e=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!occ[r][c])e.push([r,c]);return e}
+function spawn(){const e=empties();if(!e.length)return;const[r,c]=e[(Math.random()*e.length)|0];makeTile(Math.random()<.9?2:4,r,c,true)}
+function gridVals(){const g=Array.from({length:4},()=>Array(4).fill(0));for(const t of tiles.values())if(!t.dead)g[t.r][t.c]=t.v;return g}
+function hud(pop){const s=$('#score');s.textContent=score.toLocaleString('ru-RU');
+ if(pop){s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
+ if(score>best){best=score;localStorage.setItem('sp.2048.best',best)}
+ $('#best').textContent=best.toLocaleString('ru-RU');$('#undo').disabled=!undoSnap}
+function buildLines(dir){const L=[];
+ if(dir==='left')for(let r=0;r<4;r++)L.push([[r,0],[r,1],[r,2],[r,3]]);
+ if(dir==='right')for(let r=0;r<4;r++)L.push([[r,3],[r,2],[r,1],[r,0]]);
+ if(dir==='up')for(let c=0;c<4;c++)L.push([[0,c],[1,c],[2,c],[3,c]]);
+ if(dir==='down')for(let c=0;c<4;c++)L.push([[3,c],[2,c],[1,c],[0,c]]);
+ return L}
+function move(dir){if(anim||mode!=='play')return;
+ const snap={g:gridVals(),score};
+ tiles.forEach(t=>t.merged=false);
+ let moved=false,gain=0,maxM=0;
+ for(const line of buildLines(dir)){
+  const seq=line.map(([r,c])=>tileAt(r,c)).filter(Boolean);
+  let write=0,prev=null;
+  for(const t of seq){
+   if(prev&&prev.v===t.v&&!prev.merged){prev.v*=2;prev.merged=true;gain+=prev.v;maxM=Math.max(maxM,prev.v);setPos(t,prev.r,prev.c);t.dead=true;moved=true}
+   else{const[r,c]=line[write++];if(t.r!==r||t.c!==c)moved=true;setPos(t,r,c);prev=t}}}
+ if(!moved)return;
+ undoSnap=snap;score+=gain;hud(gain>0);
+ if(gain)beep(300+Math.log2(maxM)*55,.09,'square',.15,120);else beep(220,.045,'triangle',.07);
+ anim=true;
+ setTimeout(()=>{
+  for(const t of[...tiles.values()]){
+   if(t.dead){t.el.remove();tiles.delete(t.id)}
+   else if(t.merged){t.el.className=tileClass(t.v)+' merged';styleTile(t);t.merged=false;
+    const el=t.el;setTimeout(()=>el.classList.remove('merged'),200)}}
+  spawn();anim=false;
+  if(maxM>=2048&&!won){won=true;mode='win';$('#win-score').textContent=score.toLocaleString('ru-RU');$('#win').hidden=false;arp([523,659,784,1046,1318]);send('score',{score})}
+  else if(isOver()){mode='over';$('#final').textContent=score.toLocaleString('ru-RU');$('#over').hidden=false;arp([330,262,196],.14);send('score',{score})}
+ },130)}
+function isOver(){if(empties().length)return false;const g=gridVals();
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){if(c<3&&g[r][c]===g[r][c+1])return false;if(r<3&&g[r][c]===g[r+1][c])return false}
+ return true}
+function restore(g){tiles.forEach(t=>t.el.remove());tiles.clear();
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(g[r][c])makeTile(g[r][c],r,c,false)}
+function undo(){if(!undoSnap||anim)return;score=undoSnap.score;restore(undoSnap.g);undoSnap=null;
+ mode='play';$('#over').hidden=true;$('#win').hidden=true;hud();beep(420,.08,'triangle',.12,-140)}
+function newGame(){tiles.forEach(t=>t.el.remove());tiles.clear();score=0;won=false;undoSnap=null;anim=false;mode='play';
+ $('#win').hidden=true;$('#over').hidden=true;spawn();spawn();hud();beep(520,.09,'triangle',.13,240)}
+/* ввод */
+document.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ const map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'up',w:'up',arrowdown:'down',s:'down',ф:'left',в:'right',ц:'up',ы:'down'};
+ if(map[k]){e.preventDefault();move(map[k]);return}
+ if(k==='z'||k==='я'){e.preventDefault();undo()}
+ if(k==='r'||k==='к')newGame();
+ if(k==='m'||k==='ь')setMute(!muted)});
+let swipe=null;
+boardEl.addEventListener('pointerdown',e=>{swipe={x:e.clientX,y:e.clientY};try{boardEl.setPointerCapture(e.pointerId)}catch(err){}});
+boardEl.addEventListener('pointerup',e=>{if(!swipe)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+ move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))});
+boardEl.addEventListener('pointercancel',()=>swipe=null);
+$('#undo').addEventListener('click',undo);
+$('#new').addEventListener('click',newGame);
+$('#again').addEventListener('click',newGame);
+$('#win-new').addEventListener('click',newGame);
+$('#over-undo').addEventListener('click',undo);
+$('#continue').addEventListener('click',()=>{mode='play';$('#win').hidden=true;beep(700,.08,'sine',.12,200)});
+const ICON_S='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6"/></svg>';
+const ICON_M='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function setMute(m){muted=m;localStorage.setItem('sp.2048.mute',m?'1':'0');$('#mute').innerHTML=m?ICON_M:ICON_S}
+$('#mute').addEventListener('click',()=>setMute(!muted));setMute(muted);
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='spotplay:mute')setMute(!!e.data.muted)});
+window.addEventListener('resize',()=>{measure();tiles.forEach(t=>{t.el.classList.add('noanim');styleTile(t);setPos(t,t.r,t.c)});
+ requestAnimationFrame(()=>tiles.forEach(t=>t.el.classList.remove('noanim')))});
+/* init */
+measure();spawn();spawn();hud();
+send('ready');
+</script>
+</body>
+</html>
