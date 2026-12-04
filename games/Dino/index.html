@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Динозаврик</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #f7f7f7;
+      font-family: monospace;
+    }
+    #game {
+      position: relative;
+      width: 600px;
+      height: 200px;
+      border-bottom: 2px solid #535353;
+      overflow: hidden;
+      background: #fff;
+    }
+    #dino {
+      position: absolute;
+      bottom: 0;
+      left: 50px;
+      width: 40px;
+      height: 44px;
+      background: #535353;
+      border-radius: 6px 10px 4px 4px;
+    }
+    #dino::after {
+      content: "";
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 6px;
+      height: 6px;
+      background: #fff;
+    }
+    .jump {
+      animation: jump 0.55s ease-out;
+    }
+    @keyframes jump {
+      0%   { bottom: 0; }
+      45%  { bottom: 95px; }
+      100% { bottom: 0; }
+    }
+    #cactus {
+      position: absolute;
+      bottom: 0;
+      right: -30px;
+      width: 24px;
+      height: 42px;
+      background: #2e7d32;
+      border-radius: 5px 5px 0 0;
+    }
+    .move {
+      animation: moveCactus 1.4s linear infinite;
+    }
+    @keyframes moveCactus {
+      0%   { right: -30px; }
+      100% { right: 620px; }
+    }
+    #score {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 18px;
+      color: #535353;
+    }
+    #msg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 16px;
+      color: #535353;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 8px 14px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="score">Счёт: 0</div>
+    <div id="dino"></div>
+    <div id="cactus"></div>
+    <div id="msg">Нажми Пробел или кликни, чтобы начать</div>
+  </div>
+
+  <script>
+    const dino = document.getElementById("dino");
+    const cactus = document.getElementById("cactus");
+    const scoreEl = document.getElementById("score");
+    const msgEl = document.getElementById("msg");
+
+    let isRunning = false;
+    let isJumping = false;
+    let score = 0;
+    let loopId = null;
+
+    function startGame() {
+      isRunning = true;
+      score = 0;
+      scoreEl.textContent = "Счёт: 0";
+      msgEl.style.display = "none";
+      cactus.classList.remove("move");
+      void cactus.offsetWidth;
+      cactus.classList.add("move");
+
+      clearInterval(loopId);
+      loopId = setInterval(() => {
+        score++;
+        scoreEl.textContent = "Счёт: " + score;
+
+        const dinoRect = dino.getBoundingClientRect();
+        const cactusRect = cactus.getBoundingClientRect();
+
+        const hitX = dinoRect.right - 6 > cactusRect.left + 4 &&
+                     dinoRect.left + 6 < cactusRect.right - 4;
+        const hitY = dinoRect.bottom > cactusRect.top + 6;
+
+        if (hitX && hitY) {
+          gameOver();
+        }
+      }, 50);
+    }
+
+    function gameOver() {
+      isRunning = false;
+      clearInterval(loopId);
+      cactus.classList.remove("move");
+      msgEl.textContent = "Столкновение! Пробел или клик — заново";
+      msgEl.style.display = "block";
+    }
+
+    function jump() {
+      if (!isRunning) {
+        startGame();
+        return;
+      }
+      if (!isJumping) {
+        isJumping = true;
+        dino.classList.add("jump");
+        setTimeout(() => {
+          dino.classList.remove("jump");
+          isJumping = false;
+        }, 550);
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp") {
+        e.preventDefault();
+        jump();
+      }
+    });
+
+    document.getElementById("game").addEventListener("pointerdown", jump);
+  </script>
+</body>
+</html>
