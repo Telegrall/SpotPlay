@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Пост №7 — SpotPlay</title>
+<meta name="spotplay:title" content="Пост №7">
+<meta name="spotplay:genre" content="Симулятор">
+<meta name="spotplay:desc" content="Пограничный инспектор в духе Papers, Please: сверяй документы, ищи подделки, ставь штампы. Семь дней службы, семья и штрафы.">
+<meta name="spotplay:accent" content="#d9a441">
+<meta name="spotplay:controls" content="Мышь / касание · A — одобрить, D — отказать, Q — допрос">
+<meta name="spotplay:unit" content="очков">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/700.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c2016'/%3E%3Crect x='6' y='7' width='20' height='18' rx='2' fill='%23d8d0b8'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23c8402f' stroke-width='2'/%3E%3Cpath d='M10 16h12' stroke='%23c8402f' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{
+--bg:#0d0f0b;--bg2:#14170f;--surface:#1b1f15;--surface2:#242a1c;--line:#39402c;--line2:#4f5838;
+--olive:#6b7a4a;--olive-deep:#3d472b;--amber:#d9a441;--amber-deep:#a8762a;
+--rust:#c8402f;--rust-deep:#8e2a1e;--green:#6fbf4a;--green-deep:#3f7a2a;--teal:#4a90a4;
+--paper:#d9d1b9;--paper2:#c7bda1;--paperline:#a2977b;--ink:#201d16;--ink2:#4a4436;
+--text:#e9e3d0;--muted:#9b9682;--dim:#6e6b59;
+--ok:#7fbf4a;--warn:#e0a13a;--danger:#e0483a;--info:#4a90a4;
+--fd:'Oswald','Arial Narrow',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,Consolas,monospace;
+--hud:54px;--bar:64px;--ds:1;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--fm);font-size:13px;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font-family:var(--fd);cursor:pointer;border:none;background:none;color:inherit;letter-spacing:.5px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#101309;border-left:1px solid var(--line)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--olive),var(--olive-deep));border:2px solid #101309;border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--amber),var(--amber-deep))}
+*{scrollbar-width:thin;scrollbar-color:var(--olive) #101309}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:
+ radial-gradient(1200px 700px at 20% -10%,#1e2416 0%,transparent 60%),
+ radial-gradient(900px 600px at 100% 100%,#1a1a12 0%,transparent 55%),var(--bg)}
+#app.shake{animation:shk .32s}
+@keyframes shk{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,3px)}}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:90}
+.fx.grain{opacity:.06;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.fx.scan{opacity:.35;background:repeating-linear-gradient(180deg,#0000 0 2px,#0000004d 2px 4px)}
+.fx.vig{background:radial-gradient(120% 100% at 50% 40%,transparent 45%,#000000b3 100%)}
+.fx.flash{background:var(--danger);opacity:0;transition:opacity .18s}
+.fx.flash.on{opacity:.22}
+.fx.flash.ok{background:var(--green)}
+/* HUD */
+#hud{height:var(--hud);flex:none;display:flex;align-items:center;gap:14px;padding:0 14px;background:linear-gradient(180deg,#232a1a,#171b11);border-bottom:2px solid var(--line2);box-shadow:0 6px 18px #00000080;z-index:40;position:relative}
+.brand{display:flex;align-items:center;gap:9px;flex:none}
+.brand .sig{width:30px;height:30px;border:2px solid var(--amber);border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:600;color:var(--amber);font-size:15px;background:#00000040}
+.brand b{font-family:var(--fd);font-weight:600;font-size:16px;letter-spacing:1.5px}
+.brand span{display:block;font-size:9px;color:var(--dim);letter-spacing:1.4px}
+.hstat{display:flex;flex-direction:column;line-height:1.15;flex:none}
+.hstat span{font-size:9px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+.hstat b{font-family:var(--fd);font-size:16px;font-weight:600}
+.hstat.money b{color:var(--amber)}
+.hstat.cit b{color:var(--rust)}
+.clockbox{flex:1;min-width:90px;max-width:280px}
+.clockbox .top{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);letter-spacing:1px}
+.clockbox .top b{font-family:var(--fd);font-size:14px;color:var(--text)}
+.track{height:7px;background:#0c0f07;border:1px solid var(--line);margin-top:3px;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(90deg,var(--olive),var(--amber));transition:width .3s linear}
+.track.low i{background:linear-gradient(90deg,var(--rust-deep),var(--danger));animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.55}}
+.hbtns{display:flex;gap:6px;margin-left:auto;flex:none}
+.hbtn{width:34px;height:34px;border:1px solid var(--line2);background:#0f1209;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:.15s;border-radius:2px}
+.hbtn:hover{color:var(--amber);border-color:var(--amber);background:#1c2013}
+.hbtn.on{color:var(--green);border-color:var(--green-deep)}
+.hbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hbtn.rules{display:none;width:auto;padding:0 12px;font-size:12px;font-weight:600}
+/* STAGE */
+#stage{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr) 330px;gap:10px;padding:10px}
+.col{min-height:0;display:flex;flex-direction:column;gap:10px}
+.box{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);box-shadow:0 8px 24px #00000059,inset 0 1px 0 #ffffff0a}
+.box-h{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#0f1209;border-bottom:1px solid var(--line);font-family:var(--fd);font-size:11px;letter-spacing:1.6px;color:var(--muted)}
+.box-h b{color:var(--amber);font-weight:600}
+/* booth */
+.window{position:relative;height:150px;overflow:hidden;background:linear-gradient(180deg,#4a5540 0%,#6b7358 45%,#8a8b6d 100%);border-bottom:1px solid var(--line)}
+.window .sky{position:absolute;inset:0;background:radial-gradient(80% 60% at 30% 20%,#9aa08090,transparent 70%)}
+.window .ground{position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(180deg,#5c5f45,#3c3f2c)}
+.window .fence{position:absolute;left:0;right:0;bottom:34%;height:26px;background:repeating-linear-gradient(90deg,#2b2f20 0 3px,transparent 3px 12px);opacity:.85}
+.window .tower{position:absolute;right:16px;bottom:36%;width:26px;height:44px;background:#2b2f20;clip-path:polygon(0 100%,0 30%,50% 0,100% 30%,100% 100%)}
+.window .queue{position:absolute;left:8px;bottom:8px;display:flex;gap:5px;align-items:flex-end}
+.window .q{width:13px;height:26px;background:#23261a;border-radius:6px 6px 2px 2px;opacity:.85;animation:bob 3.4s ease-in-out infinite}
+.window .q::before{content:"";position:absolute;width:8px;height:8px;background:#23261a;border-radius:50%;transform:translate(2.5px,-7px)}
+@keyframes bob{50%{transform:translateY(-2px)}}
+#snow{position:absolute;inset:0;width:100%;height:100%}
+.window .glass{position:absolute;inset:0;background:linear-gradient(115deg,#ffffff14 0 18%,transparent 30%),repeating-linear-gradient(90deg,#00000010 0 1px,transparent 1px 6px)}
+.window .frame{position:absolute;inset:0;border:8px solid #2a2f1e;border-radius:2px;box-shadow:inset 0 0 30px #00000080}
+.trav{display:flex;gap:10px;padding:10px;align-items:flex-start}
+.trav .por{width:84px;height:100px;flex:none;border:2px solid var(--line2);background:#0f1209;cursor:pointer;position:relative;transition:.15s}
+.trav .por:hover{border-color:var(--teal)}
+.trav .por.sel{border-color:var(--teal);box-shadow:0 0 0 2px #4a90a455}
+.trav .por.good{border-color:var(--green);box-shadow:0 0 0 2px #6fbf4a55}
+.trav .por.bad{border-color:var(--rust);box-shadow:0 0 0 2px #c8402f55}
+.trav .por svg{width:100%;height:100%;display:block}
+.trav .who{flex:1;min-width:0}
+.trav .who .nm{font-family:var(--fd);font-size:15px;font-weight:600;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trav .who .ct{font-size:11px;color:var(--amber);letter-spacing:1px;margin-bottom:6px}
+.speech{background:#0f1209;border:1px solid var(--line);border-left:3px solid var(--olive);padding:7px 9px;font-size:11.5px;color:var(--muted);min-height:52px;line-height:1.45}
+.speech.hintline{border-left-color:var(--amber);color:var(--text)}
+.log{flex:1;min-height:60px;overflow-y:auto;padding:6px 9px;font-size:10.5px;line-height:1.6;color:var(--dim)}
+.log div{border-bottom:1px dotted #2c3220;padding:2px 0}
+.log .t{color:#5a5f45}
+.log .ok{color:var(--ok)}.log .bad{color:var(--danger)}.log .inf{color:var(--info)}.log .wr{color:var(--warn)}
+/* desk */
+#deskwrap{position:relative;display:flex;flex-direction:column;min-height:0;gap:8px}
+#desk{flex:1;min-height:0;overflow:auto;position:relative;border:1px solid var(--line2);background:
+ linear-gradient(180deg,#3b3527 0%,#2e2a1e 100%),
+ repeating-linear-gradient(90deg,#00000012 0 2px,transparent 2px 9px);
+ box-shadow:inset 0 0 80px #000000a6,0 10px 30px #00000070}
+#desk::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 45% at 30% 0%,#d9a44122,transparent 70%)}
+#docs{position:relative;width:100%;min-height:100%}
+.deskitem{position:absolute;z-index:1}
+#calendar{right:12px;top:12px;width:112px;background:linear-gradient(180deg,var(--paper),var(--paper2));color:var(--ink);border:1px solid #8d8467;box-shadow:0 8px 18px #00000073;cursor:pointer;transition:.15s;text-align:center;padding:5px 6px 7px}
+#calendar:hover{transform:translateY(-2px)}
+#calendar.sel{outline:2px solid var(--teal)}
+#calendar .m{font-family:var(--fd);font-size:10px;letter-spacing:1.5px;background:var(--rust-deep);color:#f0e6cf;margin:-5px -6px 5px;padding:2px}
+#calendar .d{font-family:var(--fd);font-size:30px;font-weight:600;line-height:1}
+#calendar .y{font-size:10px;color:var(--ink2)}
+.doc{position:absolute;background:linear-gradient(160deg,var(--paper) 0%,var(--paper2) 100%);color:var(--ink);border:1px solid #8d8467;border-radius:2px;box-shadow:0 10px 22px #00000080,inset 0 1px 0 #fff8;transform-origin:0 0;cursor:grab;touch-action:none;overflow:hidden;animation:docIn .34s cubic-bezier(.2,.9,.2,1) both}
+@keyframes docIn{from{opacity:0;transform:translateY(26px) scale(calc(var(--ds)*.96)) rotate(-2deg)}}
+.doc.drag{cursor:grabbing;box-shadow:0 22px 44px #000000a6;filter:brightness(1.04)}
+.doc.out{animation:docOut .3s forwards}
+@keyframes docOut{to{opacity:0;transform:translateY(-30px) scale(calc(var(--ds)*.9)) rotate(3deg)}}
+.doc::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23p)' opacity='0.35'/%3E%3C/svg%3E");opacity:.16;mix-blend-mode:multiply}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px;color:#f2e9d2;font-family:var(--fd);font-size:11px;letter-spacing:1.6px}
+.dh .ct{font-size:9.5px;opacity:.85}
+.db{padding:8px;display:flex;gap:8px;position:relative;z-index:1}
+.fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.fld{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 4px;border:1px solid transparent;border-radius:2px;cursor:pointer;transition:background .12s}
+.fld:hover{background:#00000012;border-color:#00000026}
+.fld.sel{outline:2px solid var(--teal);background:#4a90a42e}
+.fld.good{outline:2px solid var(--green-deep);background:#6fbf4a2e}
+.fld.bad{outline:2px solid var(--rust);background:#c8402f2e}
+.fld b{font-size:8.5px;letter-spacing:.8px;color:var(--ink2);font-weight:400;white-space:nowrap}
+.fld span{font-size:11px;font-weight:700;text-align:right;letter-spacing:.2px}
+.photo{width:62px;height:76px;flex:none;border:1px solid #7d7458;background:#b9b09a;cursor:pointer;filter:grayscale(.45) sepia(.25) contrast(1.06);transition:.15s}
+.photo:hover{filter:none}
+.photo.sel{outline:2px solid var(--teal)}
+.photo.good{outline:2px solid var(--green-deep)}
+.photo.bad{outline:2px solid var(--rust)}
+.photo svg{width:100%;height:100%;display:block}
+.seal{width:66px;height:66px;flex:none;border-radius:50%;border:2px dashed var(--rust-deep);color:var(--rust-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--fd);font-size:8px;letter-spacing:.5px;transform:rotate(-11deg);opacity:.85;cursor:pointer;text-align:center;line-height:1.15}
+.seal.missing{border-color:#8e2a1e;color:#8e2a1e;background:#c8402f14}
+.seal.sel{outline:2px solid var(--teal)}
+.df{padding:3px 8px 6px;font-size:8.5px;color:var(--ink2);letter-spacing:1px;display:flex;justify-content:space-between;border-top:1px dashed #a2977b;margin:0 6px}
+.barcode{height:12px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 3px,var(--ink) 3px 5px,transparent 5px 8px);opacity:.65;margin:0 8px 6px}
+.stamp-slot{position:absolute;right:8px;bottom:22px;width:118px;height:60px;pointer-events:none;z-index:3}
+.ink{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px double currentColor;border-radius:4px;font-family:var(--fd);font-weight:600;letter-spacing:2px;transform:rotate(-9deg);opacity:.9;animation:inkIn .22s cubic-bezier(.2,1.4,.4,1) both;mix-blend-mode:multiply}
+.ink b{font-size:17px;line-height:1}
+.ink i{font-style:normal;font-size:8px;letter-spacing:1px}
+.ink.approve{color:#2f6b23}
+.ink.deny{color:#9c2b1c}
+@keyframes inkIn{from{transform:rotate(-9deg) scale(2.1);opacity:0}60%{opacity:1}to{transform:rotate(-9deg) scale(1);opacity:.9}}
+.stamper{position:absolute;width:86px;height:96px;z-index:60;pointer-events:none;animation:stampDown .42s cubic-bezier(.3,1.2,.4,1) forwards}
+.stamper .handle{width:34px;height:44px;margin:0 auto;background:linear-gradient(180deg,#6b4a2a,#3d2a17);border-radius:8px 8px 3px 3px;box-shadow:0 4px 10px #000a}
+.stamper .base{width:86px;height:26px;background:linear-gradient(180deg,#2b2f20,#171a10);border:1px solid #4a5133;border-radius:3px;margin-top:-2px}
+.stamper .pad{height:12px;margin:0 6px;background:var(--rust-deep);border-radius:0 0 3px 3px}
+.stamper.ok .pad{background:var(--green-deep)}
+@keyframes stampDown{0%{transform:translateY(-130px) scale(1.06);opacity:0}22%{opacity:1}45%{transform:translateY(0) scale(1)}62%{transform:translateY(-6px)}100%{transform:translateY(-120px);opacity:0}}
+.splat{position:absolute;width:5px;height:5px;border-radius:50%;z-index:5;pointer-events:none;animation:splat .5s forwards}
+@keyframes splat{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+#verdict{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:70;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+.vcard{background:#12160c;border:2px solid var(--green);color:var(--green);padding:8px 20px;font-family:var(--fd);font-size:20px;letter-spacing:3px;box-shadow:0 12px 30px #000c;animation:vIn .3s cubic-bezier(.2,1.3,.4,1)}
+.vcard.bad{border-color:var(--danger);color:var(--danger)}
+.vreason{background:#0d1008e6;border:1px solid var(--line2);color:var(--text);font-size:11.5px;padding:5px 12px;max-width:340px;text-align:center}
+@keyframes vIn{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+/* actions */
+#actionbar{flex:none;display:flex;gap:8px;align-items:center}
+.act{flex:1;height:52px;border:2px solid var(--line2);background:linear-gradient(180deg,#232a18,#15190e);font-size:15px;font-weight:600;letter-spacing:1.5px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.14s;position:relative;overflow:hidden}
+.act svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.act:hover:not(:disabled){transform:translateY(-2px)}
+.act:active:not(:disabled){transform:translateY(1px)}
+.act:disabled{opacity:.32;cursor:not-allowed}
+.act.ok{border-color:var(--green-deep);color:var(--green);box-shadow:inset 0 0 22px #6fbf4a1f}
+.act.ok:hover:not(:disabled){background:linear-gradient(180deg,#2c3d1e,#1a2410);box-shadow:0 8px 22px #6fbf4a33}
+.act.no{border-color:var(--rust-deep);color:#e8654f;box-shadow:inset 0 0 22px #c8402f1f}
+.act.no:hover:not(:disabled){background:linear-gradient(180deg,#3a2018,#24120c);box-shadow:0 8px 22px #c8402f33}
+.act.ask{flex:0 0 116px;border-color:var(--amber-deep);color:var(--amber);font-size:13px}
+.act.next{flex:0 0 116px;font-size:13px;color:var(--muted)}
+.act .k{position:absolute;right:6px;top:4px;font-size:9px;color:var(--dim);font-family:var(--fm)}
+/* panel */
+#panel{display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;flex:none;border-bottom:1px solid var(--line);background:#0f1209}
+.tab{flex:1;padding:9px 4px;font-size:11px;letter-spacing:1.2px;color:var(--dim);border-bottom:2px solid transparent;transition:.15s}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--amber);border-bottom-color:var(--amber);background:#1a1f11}
+.tab:disabled{opacity:.35;cursor:not-allowed}
+#panelbody{flex:1;min-height:0;overflow-y:auto;padding:10px;background:
+ linear-gradient(180deg,#1a1e12,#12150c)}
+.rule{display:flex;gap:8px;padding:7px 8px;border-left:3px solid var(--olive);background:#0f1209;margin-bottom:6px;font-size:11.5px;line-height:1.45}
+.rule.new{border-left-color:var(--amber);background:#1e1a0f;box-shadow:0 0 0 1px #a8762a55}
+.rule .n{font-family:var(--fd);color:var(--dim);font-size:11px;flex:none}
+.rule.new .n{color:var(--amber)}
+.rule .tag{display:block;font-size:8.5px;color:var(--amber);letter-spacing:1px;margin-bottom:2px}
+.ctry{border:1px solid var(--line);margin-bottom:6px;background:#0f1209}
+.ctry .ch{display:flex;align-items:center;gap:7px;padding:6px 8px;cursor:pointer;font-family:var(--fd);font-size:12px;letter-spacing:1px;transition:.15s}
+.ctry .ch:hover{background:#1a1f11}
+.ctry .ch.sel{outline:2px solid var(--teal);background:#16221f}
+.ctry .ch.good{outline:2px solid var(--green-deep)}
+.ctry .ch.bad{outline:2px solid var(--rust)}
+.ctry .sw{width:12px;height:12px;border:1px solid #0006;flex:none}
+.ctry .cs{padding:0 8px 7px;font-size:10.5px;color:var(--muted);line-height:1.6}
+.wanted{display:flex;gap:8px;align-items:center;border:1px solid var(--rust-deep);background:#1a100c;padding:6px;margin-bottom:6px}
+.wanted .wp{width:44px;height:52px;border:1px solid var(--rust-deep);cursor:pointer;flex:none;filter:grayscale(.5) contrast(1.1)}
+.wanted .wp.sel{outline:2px solid var(--teal)}
+.wanted .wp.bad{outline:2px solid var(--rust)}
+.wanted .wp.good{outline:2px solid var(--green-deep)}
+.wanted .wn{font-family:var(--fd);font-size:12.5px;letter-spacing:.6px}
+.wanted .wd{font-size:10px;color:var(--danger);letter-spacing:1px}
+.note{font-size:10.5px;color:var(--dim);line-height:1.6;border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+#compare{flex:none;border-top:1px solid var(--line2);background:#0f1209;padding:9px 10px}
+.cmp-h{display:flex;justify-content:space-between;align-items:center;font-family:var(--fd);font-size:10.5px;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px}
+.cmp-h button{font-size:10px;color:var(--dim);border:1px solid var(--line);padding:2px 7px}
+.cmp-h button:hover{color:var(--amber);border-color:var(--amber-deep)}
+.slots{display:flex;gap:6px;align-items:stretch}
+.slot{flex:1;min-width:0;border:1px dashed var(--line2);padding:5px 7px;background:#141810}
+.slot.filled{border-style:solid;border-color:var(--teal)}
+.slot .l{font-size:8.5px;color:var(--dim);letter-spacing:.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .v{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-res{margin-top:6px;font-size:11px;padding:5px 8px;border-left:3px solid var(--line2);color:var(--muted);background:#141810;min-height:28px;display:flex;align-items:center}
+.cmp-res.good{border-left-color:var(--ok);color:var(--ok)}
+.cmp-res.bad{border-left-color:var(--danger);color:#ff8a76}
+/* screens */
+.screen{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:20px;background:#070906e8;backdrop-filter:blur(4px);overflow-y:auto}
+.screen.active{display:flex}
+.sheet{width:min(680px,100%);max-height:calc(100vh - 40px);overflow-y:auto;background:linear-gradient(165deg,var(--paper),var(--paper2));color:var(--ink);border:1px solid #8d8467;box-shadow:0 40px 90px #000c;position:relative;animation:sheetIn .34s cubic-bezier(.2,.9,.2,1)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(26px) scale(.97)}}
+.sheet::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.14;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='q'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23q)'/%3E%3C/svg%3E")}
+.sheet-in{padding:22px 24px 24px;position:relative;z-index:1}
+.ministry{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:14px}
+.ministry .emb{width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:600;font-size:15px}
+.ministry b{font-family:var(--fd);font-size:13px;letter-spacing:2.4px;display:block}
+.ministry span{font-size:9.5px;letter-spacing:1.4px;color:var(--ink2)}
+.ministry .date{margin-left:auto;text-align:right;font-size:10px;color:var(--ink2)}
+.sheet h1{font-family:var(--fd);font-size:34px;font-weight:600;letter-spacing:3px;line-height:1.05;margin-bottom:6px}
+.sheet h2{font-family:var(--fd);font-size:20px;font-weight:600;letter-spacing:2px;margin:14px 0 8px;border-bottom:1px solid var(--paperline);padding-bottom:4px}
+.sheet p{font-size:12px;line-height:1.65;color:var(--ink2);margin-bottom:10px}
+.newrule{display:flex;gap:9px;background:#c2b795;border-left:4px solid var(--rust-deep);padding:8px 10px;margin-bottom:7px;font-size:12px;line-height:1.5}
+.newrule .b{font-family:var(--fd);color:var(--rust-deep);font-size:12px;flex:none}
+.diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 16px}
+.diff{border:2px solid #9a9074;background:#cdc4a7;padding:10px;text-align:left;transition:.15s;color:var(--ink)}
+.diff:hover{border-color:var(--ink);transform:translateY(-2px)}
+.diff.on{border-color:var(--rust-deep);background:#c0b28e;box-shadow:0 0 0 2px #8e2a1e44}
+.diff b{font-family:var(--fd);font-size:14px;letter-spacing:1.2px;display:block;margin-bottom:5px}
+.diff span{font-size:10px;line-height:1.55;color:var(--ink2);display:block}
+.bigbtn{width:100%;height:52px;background:linear-gradient(180deg,#3f4a2c,#28301a);color:#f0e8d2;border:2px solid #1d2312;font-size:17px;font-weight:600;letter-spacing:2.5px;transition:.15s;box-shadow:0 8px 0 #1a2010,0 14px 26px #0007}
+.bigbtn:hover{transform:translateY(-2px);box-shadow:0 10px 0 #1a2010,0 18px 30px #0008;background:linear-gradient(180deg,#4c5836,#313a20)}
+.bigbtn:active{transform:translateY(4px);box-shadow:0 4px 0 #1a2010}
+.bigbtn.rust{background:linear-gradient(180deg,#8e2a1e,#5f1a11);box-shadow:0 8px 0 #40110b,0 14px 26px #0007}
+.bigbtn.rust:hover{background:linear-gradient(180deg,#a33325,#6d1e14)}
+.howto{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 14px}
+.howto div{background:#c6bc9d;border:1px solid #a2977b;padding:8px 10px;font-size:11px;line-height:1.5}
+.howto b{font-family:var(--fd);display:block;font-size:12px;letter-spacing:1px;margin-bottom:2px}
+.ledger{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+.ledger td{padding:5px 6px;border-bottom:1px dotted var(--paperline)}
+.ledger td:last-child{text-align:right;font-weight:700}
+.ledger tr.total td{border-top:2px solid var(--ink);border-bottom:none;font-family:var(--fd);font-size:15px;padding-top:8px}
+.ledger .plus{color:#2f6b23}.ledger .minus{color:#9c2b1c}
+.exp{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #a2977b;background:#c6bc9d;margin-bottom:6px;cursor:pointer;transition:.15s}
+.exp:hover{border-color:var(--ink)}
+.exp .tick{width:20px;height:20px;border:2px solid var(--ink);flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:14px;color:transparent}
+.exp.on .tick{background:var(--olive-deep);border-color:var(--olive-deep);color:#f0e8d2}
+.exp.off{opacity:.55}
+.exp.locked{opacity:.4;cursor:not-allowed}
+.exp .en{flex:1;font-size:12px}
+.exp .en i{display:block;font-style:normal;font-size:10px;color:var(--ink2)}
+.exp .ec{font-family:var(--fd);font-size:14px}
+.fam{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px}
+.fmem{display:flex;align-items:center;gap:8px;background:#c6bc9d;border:1px solid #a2977b;padding:6px 9px;font-size:11.5px}
+.fmem .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--green-deep)}
+.fmem.hungry .dot{background:#b5822a}
+.fmem.sick .dot{background:#9c2b1c;animation:blink 1.2s infinite}
+.fmem .st{margin-left:auto;font-size:10px;letter-spacing:.6px;color:var(--ink2)}
+.endstamp{display:inline-block;border:4px double var(--rust-deep);color:var(--rust-deep);font-family:var(--fd);font-size:30px;font-weight:600;letter-spacing:4px;padding:8px 22px;transform:rotate(-4deg);margin:6px 0 14px;opacity:.9}
+.endstamp.good{border-color:#2f6b23;color:#2f6b23}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{background:#c6bc9d;border:1px solid #a2977b;padding:9px;text-align:center}
+.stat b{font-family:var(--fd);font-size:22px;display:block;line-height:1.1}
+.stat span{font-size:9px;letter-spacing:1px;color:var(--ink2)}
+.row2{display:flex;gap:9px;margin-top:6px}
+.row2 .bigbtn{flex:1}
+.pausewrap{width:min(420px,100%);background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line2);padding:22px;box-shadow:0 30px 70px #000c;text-align:center;color:var(--text)}
+.pausewrap h2{font-family:var(--fd);font-size:24px;letter-spacing:3px;margin-bottom:6px;color:var(--amber)}
+.pausewrap p{font-size:11.5px;color:var(--muted);margin-bottom:16px}
+.pausewrap .bigbtn{margin-bottom:8px;height:46px;font-size:15px}
+/* citations */
+#citations{position:fixed;top:calc(var(--hud) + 12px);right:14px;z-index:110;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:250px}
+.cit{background:linear-gradient(160deg,#e2dac2,#cec4a6);color:var(--ink);border:1px solid #8d8467;padding:9px 11px;box-shadow:0 16px 34px #000b;animation:citIn .4s cubic-bezier(.2,1.1,.3,1)}
+.cit.out{animation:citOut .35s forwards}
+@keyframes citIn{from{opacity:0;transform:translateX(60px) rotate(4deg)}}
+@keyframes citOut{to{opacity:0;transform:translateX(60px) rotate(6deg)}}
+.cit b{font-family:var(--fd);font-size:12px;letter-spacing:1.6px;display:block;border-bottom:1px solid var(--paperline);padding-bottom:3px;margin-bottom:4px}
+.cit .cr{font-size:10.5px;line-height:1.45;color:var(--ink2)}
+.cit .fine{font-family:var(--fd);color:#9c2b1c;font-size:14px;margin-top:4px;letter-spacing:1px}
+#toasts{position:fixed;left:50%;bottom:calc(var(--bar) + 16px);transform:translateX(-50%);z-index:130;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none}
+.toast{background:#12160ce8;border:1px solid var(--line2);border-left:3px solid var(--info);padding:7px 14px;font-size:11.5px;box-shadow:0 12px 26px #000a;animation:tIn .25s;max-width:90vw}
+.toast.ok{border-left-color:var(--ok)}.toast.warn{border-left-color:var(--warn)}.toast.err{border-left-color:var(--danger)}
+.toast.out{animation:tOut .25s forwards}
+@keyframes tIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes tOut{to{opacity:0;transform:translateY(-8px)}}
+#scrim{position:fixed;inset:0;background:#070906b3;z-index:44;display:none}
+#scrim.on{display:block}
+@media(max-width:1180px){#stage{grid-template-columns:250px minmax(0,1fr) 300px}}
+@media(max-width:980px){
+ #stage{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding:8px;gap:8px;padding-bottom:calc(var(--bar) + 8px)}
+ .col.booth{flex-direction:row;gap:8px;align-items:stretch}
+ .col.booth .box.windowbox{flex:none;width:150px}
+ .window{height:100%;min-height:112px}
+ .col.booth .box.travbox{flex:1;min-width:0}
+ .col.booth .box.logbox{display:none}
+ .trav{padding:8px}
+ .trav .por{width:64px;height:78px}
+ .speech{min-height:40px;font-size:11px}
+ #panel{position:fixed;top:var(--hud);right:0;bottom:0;width:min(360px,92vw);z-index:45;transform:translateX(103%);transition:transform .3s cubic-bezier(.2,.9,.2,1);border-left:1px solid var(--line2);background:var(--bg2)}
+ #panel.open{transform:none}
+ .hbtn.rules{display:flex}
+ #actionbar{position:fixed;left:0;right:0;bottom:0;height:var(--bar);padding:6px 8px;background:linear-gradient(180deg,#1a1e11,#0e1108);border-top:2px solid var(--line2);z-index:46}
+ .act{height:100%}
+ .act.ask,.act.next{flex:0 0 84px;font-size:11px}
+ .act .k{display:none}
+ #citations{width:210px;right:8px}
+ #calendar{width:92px}
+ :root{--ds:.82}
+}
+@media(max-width:620px){
+ .brand span{display:none}
+ .brand b{font-size:14px}
+ .hstat.cit{display:none}
+ .clockbox{max-width:none}
+ .sheet h1{font-size:26px}
+ .diffs{grid-template-columns:1fr}
+ .howto{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .fam{grid-template-columns:1fr}
+ .col.booth .box.windowbox{width:110px}
+ .act{font-size:13px}
+ :root{--ds:.78}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="brand"><div class="sig">7</div><div><b>ПОСТ №7</b><span>ГРАНИЦА АРСТОЦКИ</span></div></div>
+    <div class="hstat"><span>День</span><b id="h-day">1/7</b></div>
+    <div class="clockbox">
+      <div class="top"><span>СМЕНА</span><b id="h-clock">06:00</b><span id="h-queue">0/0</span></div>
+      <div class="track" id="h-track"><i id="h-fill"></i></div>
+    </div>
+    <div class="hstat money"><span>Кредиты</span><b id="h-money">0</b></div>
+    <div class="hstat cit"><span>Взыскания</span><b id="h-cit">0</b></div>
+    <div class="hbtns">
+      <button class="hbtn rules" id="btn-rules">ПРАВИЛА</button>
+      <button class="hbtn on" id="btn-sound" aria-label="Звук" title="Звук (M)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6"/></svg></button>
+      <button class="hbtn" id="btn-pause" aria-label="Пауза" title="Пауза (P)"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+      <button class="hbtn" id="btn-restart" aria-label="Заново" title="Заново (R)"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.6M20 3v5h-5"/></svg></button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <div class="col booth">
+      <div class="box windowbox">
+        <div class="window">
+          <div class="sky"></div><div class="ground"></div><div class="fence"></div><div class="tower"></div>
+          <div class="queue" id="queue"></div>
+          <canvas id="snow"></canvas>
+          <div class="glass"></div><div class="frame"></div>
+        </div>
+      </div>
+      <div class="box travbox">
+        <div class="box-h"><span>ОКОШКО ПРОВЕРКИ</span><b id="trav-state">ЗАКРЫТО</b></div>
+        <div class="trav">
+          <div class="por" id="trav-por" data-cmp="photo" data-label="Лицо путешественника"></div>
+          <div class="who">
+            <div class="nm" id="trav-name">—</div>
+            <div class="ct" id="trav-country">ожидаем прибытия</div>
+            <div class="speech" id="trav-speech">Нажмите «ОТКРЫТЬ ПОСТ», чтобы начать смену.</div>
+          </div>
+        </div>
+      </div>
+      <div class="box logbox" style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <div class="box-h"><span>ЖУРНАЛ ПОСТА</span></div>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+
+    <div id="deskwrap">
+      <div id="desk">
+        <div id="docs"></div>
+        <div class="deskitem" id="calendar" data-cmp="today" data-label="Сегодня (календарь)">
+          <div class="m" id="cal-m">НОЯБРЬ</div><div class="d" id="cal-d">23</div><div class="y" id="cal-y">1982</div>
+        </div>
+      </div>
+      <div id="verdict"></div>
+      <div id="actionbar">
+        <button class="act ok" id="a-approve" disabled><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>ОДОБРИТЬ<span class="k">A</span></button>
+        <button class="act no" id="a-deny" disabled><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>ОТКАЗАТЬ<span class="k">D</span></button>
+        <button class="act ask" id="a-ask" disabled>ДОПРОС<span class="k">Q</span></button>
+        <button class="act next" id="a-next" disabled>СЛЕДУЮЩИЙ<span class="k">␣</span></button>
+      </div>
+    </div>
+
+    <aside class="box" id="panel">
+      <div class="tabs">
+        <button class="tab on" data-tab="rules">ПРАВИЛА</button>
+        <button class="tab" data-tab="countries">СТРАНЫ</button>
+        <button class="tab" data-tab="wanted" id="tab-wanted" disabled>РОЗЫСК</button>
+      </div>
+      <div id="panelbody"></div>
+      <div id="compare">
+        <div class="cmp-h"><span>СВЕРКА ПОЛЕЙ</span><button id="cmp-clear">СБРОС</button></div>
+        <div class="slots">
+          <div class="slot" id="slot-a"><div class="l">поле не выбрано</div><div class="v">—</div></div>
+          <div class="slot" id="slot-b"><div class="l">второе поле</div><div class="v">—</div></div>
+        </div>
+        <div class="cmp-res" id="cmp-res">Кликните поле документа, затем второе — для сверки.</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="fx grain"></div><div class="fx scan"></div><div class="fx vig"></div><div class="fx flash" id="flash"></div>
+  <div id="citations"></div>
+  <div id="toasts"></div>
+  <div id="scrim"></div>
+
+  <!-- МЕНЮ -->
+  <div class="screen active" id="scr-menu">
+    <div class="sheet"><div class="sheet-in">
+      <div class="ministry"><div class="emb">А</div><div><b>МИНИСТЕРСТВО ВЪЕЗДА</b><span>ПОГРАНИЧНЫЙ КОНТРОЛЬ · АРСТОЦКА</span></div><div class="date">ФОРМА 7-В<br>1982</div></div>
+      <h1>ПОСТ №7</h1>
+      <p>Война окончена. Граница открыта — и вместе с ней пришли поддельные паспорта, просроченные пропуска и люди, которым очень нужно попасть внутрь. Вы — инспектор. Ваша печать решает судьбы. Ваша зарплата решает, будет ли ваша семья есть сегодня.</p>
+      <div class="howto">
+        <div><b>1. ЧИТАЙ ДИРЕКТИВЫ</b>Каждый день правила меняются. Справочник всегда справа.</div>
+        <div><b>2. СВЕРЯЙ ПОЛЯ</b>Клик по полю документа, затем по второму — имя, дата, фото, город.</div>
+        <div><b>3. СТАВЬ ПЕЧАТЬ</b>Одобрить или отказать. Ошибка — предупреждение, затем штраф.</div>
+        <div><b>4. КОРМИ СЕМЬЮ</b>Вечером плати за жильё, еду и тепло. Долги убивают.</div>
+      </div>
+      <h2>УРОВЕНЬ СЛУЖБЫ</h2>
+      <div class="diffs" id="diffs">
+        <button class="diff" data-diff="easy"><b>СТАЖЁР</b><span>Больше времени<br>3 предупреждения<br>Меньше подделок<br>Оплата 8 / штраф 3</span></button>
+        <button class="diff on" data-diff="normal"><b>ИНСПЕКТОР</b><span>Обычная смена<br>2 предупреждения<br>Половина — с изъяном<br>Оплата 7 / штраф 5</span></button>
+        <button class="diff" data-diff="hard"><b>СТАРШИЙ</b><span>Мало времени<br>1 предупреждение<br>Больше подделок<br>Оплата 6 / штраф 7</span></button>
+      </div>
+      <button class="bigbtn" id="btn-start">ЗАСТУПИТЬ НА СМЕНУ</button>
+      <p style="margin-top:12px;text-align:center;font-size:11px">Лучший результат: <b id="menu-best">0</b> очков · Клавиши: A — одобрить, D — отказать, Q — допрос, Пробел — следующий, P — пауза, M — звук</p>
+    </div></div>
+  </div>
+
+  <!-- БРИФИНГ -->
+  <div class="screen" id="scr-brief">
+    <div class="sheet"><div class="sheet-in">
+      <div class="ministry"><div class="emb">А</div><div><b>ЕЖЕДНЕВНЫЙ БЮЛЛЕТЕНЬ</b><span>ДИРЕКТИВЫ ДЛЯ ПОСТА №7</span></div><div class="date" id="brief-date">23.11.1982</div></div>
+      <h1 id="brief-title">ДЕНЬ 1</h1>
+      <p id="brief-lead">Пост открывается в 06:00. Пропускайте только тех, кто соответствует директивам.</p>
+      <h2>НОВЫЕ ДИРЕКТИВЫ</h2>
+      <div id="brief-new"></div>
+      <h2>УСЛОВИЯ СМЕНЫ</h2>
+      <table class="ledger" id="brief-terms"></table>
+      <button class="bigbtn" id="btn-open">ОТКРЫТЬ ПОСТ</button>
+    </div></div>
+  </div>
+
+  <!-- ОТЧЁТ -->
+  <div class="screen" id="scr-report">
+    <div class="sheet"><div class="sheet-in">
+      <div class="ministry"><div class="emb">А</div><div><b>ВЕДОМОСТЬ СМЕНЫ</b><span>ПОСТ №7 · РАСЧЁТНЫЙ ЛИСТ</span></div><div class="date" id="rep-date"></div></div>
+      <h1 id="rep-title">ДЕНЬ 1 ЗАКРЫТ</h1>
+      <table class="ledger" id="rep-rows"></table>
+      <h2>РАСХОДЫ — ВЫБЕРИТЕ, ЧТО ОПЛАТИТЬ</h2>
+      <div id="exp-list"></div>
+      <table class="ledger"><tr class="total"><td>ОСТАТОК НА УТРО</td><td id="rep-balance">0</td></tr></table>
+      <h2>СЕМЬЯ</h2>
+      <div class="fam" id="fam-list"></div>
+      <p id="rep-warn" style="color:#9c2b1c"></p>
+      <button class="bigbtn" id="btn-nextday">СЛЕДУЮЩИЙ ДЕНЬ</button>
+    </div></div>
+  </div>
+
+  <!-- ФИНАЛ -->
+  <div class="screen" id="scr-end">
+    <div class="sheet"><div class="sheet-in">
+      <div class="ministry"><div class="emb">А</div><div><b>ЛИЧНОЕ ДЕЛО ИНСПЕКТОРА</b><span>ПОСТ №7 · ИТОГ СЛУЖБЫ</span></div><div class="date" id="end-date"></div></div>
+      <div class="endstamp" id="end-stamp">СЛУЖБА ОКОНЧЕНА</div>
+      <h1 id="end-title">—</h1>
+      <p id="end-text">—</p>
+      <div class="stats" id="end-stats"></div>
+      <table class="ledger"><tr class="total"><td>ИТОГОВЫЙ СЧЁТ</td><td id="end-score">0</td></tr></table>
+      <p style="text-align:center;font-size:11px">Лучший результат: <b id="end-best">0</b></p>
+      <div class="row2"><button class="bigbtn" id="btn-again">СЛУЖИТЬ ЗАНОВО</button><button class="bigbtn rust" id="btn-menu">В МЕНЮ</button></div>
+    </div></div>
+  </div>
+
+  <!-- ПАУЗА -->
+  <div class="screen" id="scr-pause">
+    <div class="pausewrap">
+      <h2>СМЕНА ПРИОСТАНОВЛЕНА</h2>
+      <p id="pause-info">Часы остановлены. Очередь ждёт.</p>
+      <button class="bigbtn" id="btn-resume">ПРОДОЛЖИТЬ</button>
+      <button class="bigbtn rust" id="btn-restart2">НАЧАТЬ ЗАНОВО</button>
+      <button class="bigbtn" id="btn-menu2" style="background:linear-gradient(180deg,#2a301c,#1a1f10)">ВЫЙТИ В МЕНЮ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= утилиты ================= */
+const el=id=>document.getElementById(id);
+const GID='post7';
+const send=(t,d={})=>{try{parent.postMessage(Object.assign({type:'spotplay:'+t,id:GID},d),'*')}catch(e){}};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[(Math.random()*a.length)|0];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const MON=['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'];
+const BASE=Date.UTC(1982,10,23);
+const dayDate=d=>new Date(BASE+(d-1)*864e5);
+const iso=dt=>dt.toISOString().slice(0,10);
+const fmtD=dt=>String(dt.getUTCDate()).padStart(2,'0')+'.'+String(dt.getUTCMonth()+1).padStart(2,'0')+'.'+dt.getUTCFullYear();
+const addD=(dt,n)=>new Date(dt.getTime()+n*864e5);
+const money=n=>Math.round(n);
+
+/* ================= звук ================= */
+const Snd={ctx:null,master:null,amb:null,muted:localStorage.getItem('sp.post7.mute')==='1',
+ init(){if(this.ctx)return;try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.master=this.ctx.createGain();this.master.gain.value=this.muted?0:.6;this.master.connect(this.ctx.destination);this.startAmb()}catch(e){}},
+ resume(){if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()},
+ setMute(m){this.muted=m;localStorage.setItem('sp.post7.mute',m?'1':'0');if(this.master)this.master.gain.setTargetAtTime(m?0:.6,this.ctx.currentTime,.05)},
+ startAmb(){const c=this.ctx;if(!c)return;const g=c.createGain();g.gain.value=.05;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=220;
+  const o1=c.createOscillator(),o2=c.createOscillator();o1.type='sawtooth';o2.type='sine';o1.frequency.value=55;o2.frequency.value=82.5;
+  const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.07;lg.gain.value=.025;lfo.connect(lg);lg.connect(g.gain);
+  o1.connect(f);o2.connect(f);f.connect(g);g.connect(this.master);o1.start();o2.start();lfo.start();this.amb=g;
+  const nb=c.createBuffer(1,c.sampleRate*3,c.sampleRate),ch=nb.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*.35;
+  const ns=c.createBufferSource();ns.buffer=nb;ns.loop=true;const nf=c.createBiquadFilter();nf.type='bandpass';nf.frequency.value=420;nf.Q.value=.6;
+  const ng=c.createGain();ng.gain.value=.03;ns.connect(nf);nf.connect(ng);ng.connect(this.master);ns.start()},
+ tone(f,d=.09,type='square',v=.16,slide=0){if(this.muted)return;this.init();this.resume();const c=this.ctx;if(!c)return;const t=c.currentTime;
+  const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(35,f+slide),t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+d+.02)},
+ noise(d=.18,freq=1200,v=.18,type='bandpass',q=1){if(this.muted)return;this.init();this.resume();const c=this.ctx;if(!c)return;
+  const n=c.createBuffer(1,Math.max(1,c.sampleRate*d),c.sampleRate),ch=n.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  const s=c.createBufferSource();s.buffer=n;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
+  const g=c.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(this.master);s.start()},
+ paper(){this.noise(.16,2600,.10,'highpass',.7)},
+ pick(){this.tone(660,.05,'triangle',.09)},
+ good(){this.tone(520,.08,'triangle',.13);setTimeout(()=>this.tone(780,.12,'triangle',.12),70)},
+ bad(){this.tone(150,.22,'sawtooth',.16,-60);this.noise(.2,300,.12)},
+ stamp(){this.tone(90,.13,'sine',.3,-40);this.noise(.09,900,.22,'lowpass',1)},
+ bell(){this.tone(880,.1,'triangle',.12);setTimeout(()=>this.tone(1320,.16,'triangle',.09),80)},
+ cit(){for(let i=0;i<5;i++)setTimeout(()=>this.noise(.04,3000,.10,'highpass'),i*55)},
+ shutter(){this.noise(.5,500,.2,'lowpass',1);this.tone(70,.4,'sine',.18,-30)},
+ win(){[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>this.tone(f,.2,'triangle',.14),i*110))},
+ lose(){[392,311,247,175].forEach((f,i)=>setTimeout(()=>this.tone(f,.3,'sawtooth',.14),i*180))}
+};
+
+/* ================= данные ================= */
+const AR={n:'АРСТОЦКА',c:'#6b7a4a',cities:['ВОСТОЧНЫЙ ГРЕЗИН','ОРВЕЧ','ПАРАМ']};
+const KOL={n:'КОЛЕЧИЯ',c:'#8a4a3a',cities:['ЮРСК','ЗАПАДНЫЙ ГРЕЗИН','ВЕДОР']};
+const COUNTRIES=[AR,KOL,
+ {n:'АНТЕГРИЯ',c:'#4a7a6a',cities:['ГЛОРИАН','ВНЕШНИЙ ГРОУЗ','СЕНТ-МАРМЕРО']},
+ {n:'ИМПЕРИЯ',c:'#7a5a8a',cities:['КАЙДО','СИНЬ','ХАЙЦЗИН']},
+ {n:'РЕСПУБЛИКА',c:'#8a7a3a',cities:['ЛЕСРЕНАДИЯ','ГЛАР','ВОЛНА']},
+ {n:'ОБРАСТАН',c:'#3a6a8a',cities:['СКАРЛ','ЛОНДРИК','МЕРЦ']},
+ {n:'ФЕДЕРАЦИЯ',c:'#8a5a4a',cities:['КОРВИСТА','ГРЕЙТ-РАПИД','ШАПЛ']}];
+const FOREIGN=COUNTRIES.slice(1);
+const M_SURN=['КОРВИН','ДРАГОМ','ВЕЛЛЕС','ЖУКОВ','ПЕТРАК','СОКОЛ','МРАЧЕК','ГРИНЬ','ХОРВАТ','ЛАНЦ','ОСТРОВ','БЕЛОУС'];
+const F_SURN=['КОРВИНА','ДРАГОМ','ВЕЛЛЕС','ЖУКОВА','ПЕТРАК','СОКОЛ','МРАЧЕК','ГРИНЬ','ХОРВАТ','ЛАНЦ','ОСТРОВА','БЕЛОУС'];
+const M_NAME=['ПЁТР','ИВАН','МИРОС','ДАНИЛ','АРТЁМ','ЛЕВ','БОРИС','ГЛЕБ','САВВА','ЮРИЙ','КЛИМ','РОМАН'];
+const F_NAME=['АННА','ЛЕНА','МИРА','ОЛЬГА','ДАРЬЯ','ИРИНА','СОФЬЯ','ВЕРА','НИНА','ЛАРИСА','КЛАРА','МАЙЯ'];
+const PURPOSES=['ТУРИЗМ','РАБОТА','ТРАНЗИТ','ПОСЕЩЕНИЕ'];
+const CIT_PURPOSES=['ВОЗВРАЩЕНИЕ','РАБОТА','ПОСЕЩЕНИЕ'];
+const DURATIONS=['2 ДНЯ','1 НЕДЕЛЯ','2 НЕДЕЛИ','1 МЕСЯЦ','3 МЕСЯЦА','ПОСТОЯННО'];
+const EMPLOYERS=['ШАХТА №4','ЗАВОД «ГРАНИТ»','СТРОЙТРЕСТ-7','ПОРТ ОРВЕЧ','ФЕРМА «ВОСТОК»'];
+const DISTRICTS=['ОКТЯБРЬСКИЙ','ЗАВОДСКОЙ','ПРИГРАНИЧНЫЙ','ЦЕНТРАЛЬНЫЙ'];
+const VACC_ALL=['ПОЛИО','ХОЛЕРА','ТИФ','ОСПА'];
+const RULES=[
+ {f:1,t:1,id:'only-cit',x:'Впускать ТОЛЬКО граждан Арстоцки. Иностранцам — отказ.'},
+ {f:1,t:99,id:'pass',x:'Паспорт обязателен. Просроченный паспорт недействителен.'},
+ {f:2,t:99,id:'permit',x:'Иностранцам нужен ПРОПУСК НА ВЪЕЗД с целью и сроком.'},
+ {f:2,t:99,id:'valid',x:'Все документы должны быть действительны на сегодняшнюю дату.'},
+ {f:3,t:99,id:'id',x:'Гражданам Арстоцки нужно УДОСТОВЕРЕНИЕ ЛИЧНОСТИ.'},
+ {f:3,t:99,id:'name',x:'Имя во всех документах должно совпадать.'},
+ {f:4,t:99,id:'photo',x:'Фотография в паспорте должна совпадать с лицом путешественника.'},
+ {f:4,t:99,id:'work',x:'Цель «РАБОТА» — только при наличии РАЗРЕШЕНИЯ НА РАБОТУ.'},
+ {f:5,t:99,id:'seal',x:'Пропуск без ПЕЧАТИ МИНИСТЕРства недействителен.'},
+ {f:5,t:99,id:'city',x:'Город выдачи должен принадлежать стране паспорта.'},
+ {f:6,t:99,id:'vacc',x:'Требуется СЕРТИФИКАТ ПРИВИВОК с отметкой «ПОЛИО».'},
+ {f:6,t:99,id:'ban',x:'Въезд гражданам КОЛЕЧИИ запрещён.'},
+ {f:7,t:99,id:'diplo',x:'Дипломатам нужна АККРЕДИТАЦИЯ со страной «АРСТОЦКА» в списке.'},
+ {f:7,t:99,id:'wanted',x:'Лица из списка РОЗЫСКА к въезду не допускаются.'}
+];
+RULES[8].x='Пропуск без ПЕЧАТИ МИНИСТЕРСТВА недействителен.';
+const REASON={
+ 'only-cit':'Иностранцам въезд запрещён (директива дня 1)',
+ 'expired':'Паспорт просрочен',
+ 'permit-missing':'Нет пропуска на въезд',
+ 'permit-expired':'Пропуск просрочен',
+ 'id-missing':'Нет удостоверения личности',
+ 'name-mismatch':'Имена в документах не совпадают',
+ 'photo-mismatch':'Фото не совпадает с человеком',
+ 'work-missing':'Нет разрешения на работу',
+ 'seal-missing':'Пропуск без печати министерства',
+ 'city-mismatch':'Город выдачи не принадлежит стране паспорта',
+ 'vacc-missing':'Нет сертификата прививок',
+ 'vacc-no-polio':'В сертификате нет отметки «ПОЛИО»',
+ 'ban':'Гражданам Колечии въезд запрещён',
+ 'diplo-missing':'Нет дипломатической аккредитации',
+ 'diplo-no-ar':'В аккредитации нет Арстоцки',
+ 'wanted':'Лицо числится в списке розыска'
+};
+const HINT={
+ 'only-cit':'Я знаю... но у меня здесь родня. Пустите, а?',
+ 'expired':'Срок? Я не смотрел на дату, честно.',
+ 'permit-missing':'Мне сказали, что пропуск больше не нужен...',
+ 'permit-expired':'Пропуск ещё вчера был действителен.',
+ 'id-missing':'Удостоверение осталось дома, в другом пальто.',
+ 'name-mismatch':'Фамилию сменили после замужества. Документ старый.',
+ 'photo-mismatch':'Фото старое. Я похудел, вот и не похож.',
+ 'work-missing':'Разрешение обещали прислать почтой.',
+ 'seal-missing':'Печать? В конторе сказали, что и так сойдёт.',
+ 'city-mismatch':'Я родился там, а паспорт выдали в другом городе.',
+ 'vacc-missing':'Сертификат потерялся в дороге.',
+ 'vacc-no-polio':'Полио... я думал, хватит других прививок.',
+ 'ban':'Из Колечии сейчас никого не пускают? Я не знал.',
+ 'diplo-missing':'Аккредитацию оформляет посольство, я лишь курьер.',
+ 'diplo-no-ar':'Арстоцки нет в списке? Surely это опечатка.',
+ 'wanted':'Это не я. У многих такое имя, инспектор.'
+};
+HINT['diplo-no-ar']='Арстоцки нет в списке? Наверняка это опечатка.';
+const DIFF={
+ easy:{name:'СТАЖЁР',time:250,perDay:14,warn:3,bad:.42,pay:8,fine:3},
+ normal:{name:'ИНСПЕКТОР',time:195,perDay:12,warn:2,bad:.52,pay:7,fine:5},
+ hard:{name:'СТАРШИЙ',time:155,perDay:10,warn:1,bad:.62,pay:6,fine:7}
+};
+const EXPENSES=[
+ {id:'rent',n:'Аренда жилья',d:'Два дня долга — выселение',cost:20},
+ {id:'food',n:'Еда для семьи',d:'Без еды семья голодает, затем болеет',cost:15},
+ {id:'heat',n:'Отопление',d:'Холод приводит к болезни',cost:10},
+ {id:'med',n:'Лекарства',d:'Лечит всех заболевших',cost:12,sick:true}
+];
+
+/* ================= состояние ================= */
+const A={screen:'menu',diff:'normal',day:1,money:0,cit:0,warnUsed:0,
+ correct:0,wrong:0,totalCorrect:0,totalProcessed:0,
+ dayEarn:0,dayFine:0,dayProcessed:0,dayCorrect:0,
+ family:[{n:'Жена',s:'ok',sd:0},{n:'Сын',s:'ok',sd:0},{n:'Мать',s:'ok',sd:0},{n:'Дядя',s:'ok',sd:0}],
+ rentStrike:0,queue:[],idx:0,cur:null,busy:false,asked:false,
+ shift:{t:0,dur:200,active:false},paused:false,
+ cmp:{a:null,b:null},log:[],timers:[],wanted:[],paid:{},tab:'rules',
+ best:+(localStorage.getItem('sp.post7.best')||0),suppress:0,z:10};
+const later=(fn,ms)=>{const id=setTimeout(fn,ms);A.timers.push(id);return id};
+const clearTimers=()=>{A.timers.forEach(clearTimeout);A.timers=[]};
+const activeRules=d=>RULES.filter(r=>d>=r.f&&d<=r.t);
+const newRules=d=>RULES.filter(r=>r.f===d);
+
+/* ================= лица ================= */
+function faceSVG(seed){
+ const r=mulberry32((seed>>>0)||1);
+ const skins=['#f0cfae','#e2b78f','#cb9a6b','#a5714a','#7d5334'];
+ const hairs=['#241c14','#3d2b1c','#5c4028','#8a7a63','#b8a68c','#141414'];
+ const coats=['#3a4030','#4a3a30','#2f3a44','#4a4438','#3d3244'];
+ const skin=skins[(r()*skins.length)|0],hair=hairs[(r()*hairs.length)|0],coat=coats[(r()*coats.length)|0];
+ const style=(r()*5)|0,glasses=r()<.3,beard=r()<.32,must=r()<.34,wide=r()<.5;
+ const rx=wide?25:22,ry=wide?28:30;
+ let s=`<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="120" fill="#b9b09a"/><rect y="86" width="100" height="34" fill="#a89e88"/>`;
+ s+=`<path d="M14 120 Q18 92 50 88 Q82 92 86 120 Z" fill="${coat}"/><path d="M42 90 L50 104 L58 90 Z" fill="#d8d0b8" opacity=".8"/>`;
+ s+=`<rect x="43" y="74" width="14" height="18" fill="${skin}"/>`;
+ s+=`<ellipse cx="50" cy="52" rx="${rx}" ry="${ry}" fill="${skin}"/><ellipse cx="${50-rx}" cy="54" rx="4" ry="6" fill="${skin}"/><ellipse cx="${50+rx}" cy="54" rx="4" ry="6" fill="${skin}"/>`;
+ if(style===0)s+=`<path d="M${50-rx} 44 Q50 16 ${50+rx} 44 Q50 30 ${50-rx} 44Z" fill="${hair}"/>`;
+ if(style===1)s+=`<path d="M${50-rx} 46 Q50 34 ${50+rx} 46" fill="none" stroke="${hair}" stroke-width="3"/>`;
+ if(style===2)s+=`<path d="M${50-rx-2} 66 Q${50-rx-4} 22 50 22 Q${50+rx+4} 22 ${50+rx+2} 66 Q${50+rx-2} 40 50 38 Q${50-rx+2} 40 ${50-rx-2} 66Z" fill="${hair}"/>`;
+ if(style===3)s+=`<path d="M${50-rx-3} 34 Q50 8 ${50+rx+3} 34 Z" fill="#3a3a2c"/><rect x="${50-rx-6}" y="32" width="${rx*2+12}" height="5" rx="2" fill="#2b2b20"/>`;
+ if(style===4)s+=`<path d="M${50-rx} 38 Q50 18 ${50+rx} 38 Z" fill="#4a4a34"/><rect x="${50-rx-2}" y="36" width="${rx*2+4}" height="4" fill="#2f2f22"/><circle cx="50" cy="28" r="3" fill="#c8402f"/>`;
+ s+=`<rect x="35" y="44" width="12" height="3" rx="1.5" fill="${hair}"/><rect x="53" y="44" width="12" height="3" rx="1.5" fill="${hair}"/>`;
+ s+=`<ellipse cx="41" cy="53" rx="5" ry="3.4" fill="#f4efe2"/><ellipse cx="59" cy="53" rx="5" ry="3.4" fill="#f4efe2"/><circle cx="41" cy="53" r="2.1" fill="#2b241a"/><circle cx="59" cy="53" r="2.1" fill="#2b241a"/>`;
+ s+=`<path d="M50 55 L47 65 Q50 67 53 65" fill="none" stroke="#00000045" stroke-width="1.6" stroke-linecap="round"/>`;
+ if(must)s+=`<path d="M42 70 Q50 66 58 70 Q50 73 42 70Z" fill="${hair}"/>`;
+ s+=`<path d="M43 ${must?74:71} Q50 ${must?77:75} 57 ${must?74:71}" fill="none" stroke="#7a4a3a" stroke-width="1.8" stroke-linecap="round"/>`;
+ if(beard)s+=`<path d="M${50-rx+3} 60 Q50 92 ${50+rx-3} 60 Q50 78 ${50-rx+3} 60Z" fill="${hair}" opacity=".92"/>`;
+ if(glasses)s+=`<g fill="none" stroke="#2b2b22" stroke-width="1.6"><circle cx="41" cy="53" r="7"/><circle cx="59" cy="53" r="7"/><path d="M48 53h4M34 51l-6-2M66 51l6-2"/></g>`;
+ s+=`<rect width="100" height="120" fill="url(#none)" opacity="0"/></svg>`;
+ return s}
+
+/* ================= генерация ================= */
+function genName(sex){return (sex==='М'?pick(M_SURN):pick(F_SURN))+' '+(sex==='М'?pick(M_NAME):pick(F_NAME))}
+function passNo(){const L='АБВГДЕЖЗИКЛМНПРСТУФХЦЧШЭЮЯ';return L[ri(0,L.length-1)]+ri(1,9)+L[ri(0,L.length-1)]+ri(10,99)+'-'+ri(10000,99999)}
+function makeTraveler(day,df,wanted){
+ const today=dayDate(day);
+ const sex=Math.random()<.5?'М':'Ж';
+ let foreign=Math.random()<(day===1?.5:.58);
+ let country=foreign?pick(FOREIGN):AR;
+ if(day>=6&&Math.random()<.2){country=KOL;foreign=true}
+ let purpose=country===AR?pick(CIT_PURPOSES):pick(day>=7?PURPOSES.concat('ДИПЛОМАТ'):PURPOSES);
+ const p={sex,name:genName(sex),seed:ri(1,999999),country,foreign,purpose,
+  dob:fmtD(new Date(Date.UTC(ri(1930,1964),ri(0,11),ri(1,28)))),
+  city:pick(country.cities),no:passNo(),
+  passExp:addD(today,ri(40,1100)),permitExp:addD(today,ri(15,400)),
+  workExp:addD(today,ri(20,500)),vaccExp:addD(today,ri(60,900)),
+  duration:pick(DURATIONS),employer:pick(EMPLOYERS),district:pick(DISTRICTS),
+  vacc:VACC_ALL.slice(0,ri(2,4)),diplo:['АРСТОЦКА',pick(FOREIGN).n,pick(FOREIGN).n]};
+ if(!p.vacc.includes('ПОЛИО'))p.vacc.unshift('ПОЛИО');
+ p.diplo=[...new Set(p.diplo)];
+ p.passSeed=p.seed;
+ const cands=['expired'];
+ if(day===1&&foreign)cands.push('only-cit');
+ if(day>=2&&foreign){cands.push('permit-missing','permit-expired');if(day>=5)cands.push('seal-missing')}
+ if(day>=3&&!foreign)cands.push('id-missing');
+ if(day>=3)cands.push('name-mismatch');
+ if(day>=4)cands.push('photo-mismatch');
+ if(day>=4&&purpose==='РАБОТА')cands.push('work-missing');
+ if(day>=5)cands.push('city-mismatch');
+ if(day>=6)cands.push('vacc-missing','vacc-no-polio');
+ if(day>=6&&country===KOL)cands.push('ban','ban');
+ if(day>=7&&purpose==='ДИПЛОМАТ')cands.push('diplo-missing','diplo-no-ar');
+ if(day>=7&&wanted.length)cands.push('wanted');
+ let bad=Math.random()<df.bad?pick(cands):null;
+ if(!bad){
+  if(day===1&&foreign){country=AR;p.country=AR;p.foreign=false;p.city=pick(AR.cities);p.purpose=pick(CIT_PURPOSES)}
+  if(day>=6&&country===KOL){country=pick(FOREIGN.filter(c=>c!==KOL));p.country=country;p.city=pick(country.cities)}
+ }
+ if(bad==='expired')p.passExp=addD(today,-ri(1,500));
+ if(bad==='city-mismatch'){const other=pick(COUNTRIES.filter(c=>c!==country));p.city=pick(other.cities)}
+ if(bad==='photo-mismatch')p.passSeed=ri(1,999999)+7;
+ if(bad==='wanted'){const w=pick(wanted);p.name=w.name;p.seed=w.seed;p.passSeed=w.seed}
+ const docs=[];
+ docs.push({k:'passport',name:p.name,sex:p.sex,dob:p.dob,country:country.n,countryRef:country,city:p.city,no:p.no,exp:p.passExp,seed:p.passSeed});
+ if(foreign&&day>=2&&bad!=='permit-missing')
+  docs.push({k:'permit',name:p.name,purpose:p.purpose,duration:p.duration,exp:bad==='permit-expired'?addD(today,-ri(1,200)):p.permitExp,seal:bad!=='seal-missing'});
+ if(!foreign&&day>=3&&bad!=='id-missing')
+  docs.push({k:'id',name:p.name,dob:p.dob,district:p.district,seed:p.seed});
+ if(p.purpose==='РАБОТА'&&day>=4&&bad!=='work-missing')
+  docs.push({k:'work',name:p.name,employer:p.employer,exp:p.workExp});
+ if(day>=6&&bad!=='vacc-missing')
+  docs.push({k:'vacc',name:p.name,list:bad==='vacc-no-polio'?p.vacc.filter(v=>v!=='ПОЛИО'):p.vacc,exp:p.vaccExp});
+ if(p.purpose==='ДИПЛОМАТ'&&day>=7&&bad!=='diplo-missing')
+  docs.push({k:'diplo',name:p.name,countries:bad==='diplo-no-ar'?p.diplo.filter(c=>c!=='АРСТОЦКА'):p.diplo});
+ if(bad==='name-mismatch'){
+  const alt=docs.filter(d=>d.k!=='passport');
+  if(alt.length){const d=pick(alt);const parts=p.name.split(' ');
+   d.name=Math.random()<.5?genName(sex).split(' ')[0]+' '+parts[1]:parts[0]+' '+genName(sex).split(' ')[1];
+   if(d.name===p.name)d.name='КОРВИН ПЁТР'===p.name?'ДРАГОМ ИВАН':'КОРВИН ПЁТР';
+  }else{bad='expired';p.passExp=addD(today,-ri(1,300));docs[0].exp=p.passExp}
+ }
+ return {p,docs,bad,reason:bad?REASON[bad]:'',should:bad?'deny':'approve',
+  greet:pick(['Добрый день, инспектор.','Документы, как положено.','Я тороплюсь, можно быстрее?','Слава Арстоцке.','Вот мои бумаги.','Пропустите, пожалуйста.'])};
+}
+
+/* ================= документы ================= */
+const DOC_META={
+ passport:{w:300,title:'ПАСПОРТ',color:'#5c6b3c'},
+ permit:{w:236,title:'ПРОПУСК НА ВЪЕЗД',color:'#7a4a34'},
+ id:{w:224,title:'УДОСТОВЕРЕНИЕ',color:'#3f5a66'},
+ work:{w:232,title:'РАЗРЕШЕНИЕ НА РАБОТУ',color:'#6b5a2e'},
+ vacc:{w:224,title:'СЕРТИФИКАТ ПРИВИВОК',color:'#4a6b52'},
+ diplo:{w:244,title:'АККРЕДИТАЦИЯ',color:'#5a3f66'}
+};
+function fld(label,val,cmp,extra){
+ return `<div class="fld" data-cmp="${cmp}" data-val="${String(val).replace(/"/g,'&quot;')}" data-label="${label}" ${extra||''}><b>${label}</b><span>${val}</span></div>`}
+function docHTML(d,today){
+ const m=DOC_META[d.k];
+ let head=`<div class="dh" style="background:${m.color}"><span>${m.title}</span><span class="ct">${d.country||'АРСТОЦКА'}</span></div>`;
+ let body='';
+ if(d.k==='passport'){
+  body=`<div class="db"><div class="photo" data-cmp="photo" data-val="${d.seed}" data-label="Фото (паспорт)">${faceSVG(d.seed)}</div><div class="fields">
+   ${fld('ИМЯ',d.name,'name')}
+   ${fld('ДАТА РОЖД.',d.dob,'dob')}
+   ${fld('ПОЛ',d.sex,'sex')}
+   ${fld('СТРАНА',d.country,'country',`data-ref="${d.countryRef.n}"`)}
+   ${fld('ГОРОД ВЫДАЧИ',d.city,'city',`data-owner="${d.countryRef.n}"`)}
+   ${fld('ДЕЙСТВ. ДО',fmtD(d.exp),'date',`data-iso="${iso(d.exp)}" data-role="expiry"`)}
+  </div></div><div class="barcode"></div><div class="df"><span>№ ${d.no}</span><span>ФОРМА 1-А</span></div>`;
+ }else if(d.k==='permit'){
+  body=`<div class="db"><div class="fields">
+   ${fld('ИМЯ',d.name,'name')}
+   ${fld('ЦЕЛЬ',d.purpose,'purpose')}
+   ${fld('СРОК',d.duration,'dur')}
+   ${fld('ДЕЙСТВ. ДО',fmtD(d.exp),'date',`data-iso="${iso(d.exp)}" data-role="expiry"`)}
+  </div><div class="seal ${d.seal?'':'missing'}" data-cmp="seal" data-val="${d.seal?'yes':'no'}" data-label="Печать (пропуск)">${d.seal?'МИНИСТЕРСТВО<br>ВЪЕЗДА<br>★':'ПЕЧАТИ<br>НЕТ'}</div></div>
+  <div class="df"><span>ВЪЕЗД РАЗРЕШЁН ПРИ СОВПАДЕНИИ ДАННЫХ</span></div>`;
+ }else if(d.k==='id'){
+  body=`<div class="db"><div class="photo" data-cmp="photo" data-val="${d.seed}" data-label="Фото (удостоверение)">${faceSVG(d.seed)}</div><div class="fields">
+   ${fld('ИМЯ',d.name,'name')}
+   ${fld('ДАТА РОЖД.',d.dob,'dob')}
+   ${fld('РАЙОН',d.district,'district')}
+  </div></div><div class="df"><span>ГРАЖДАНИН АРСТОЦКИ</span></div>`;
+ }else if(d.k==='work'){
+  body=`<div class="db"><div class="fields">
+   ${fld('ИМЯ',d.name,'name')}
+   ${fld('РАБОТОДАТЕЛЬ',d.employer,'employer')}
+   ${fld('ДЕЙСТВ. ДО',fmtD(d.exp),'date',`data-iso="${iso(d.exp)}" data-role="expiry"`)}
+  </div></div><div class="df"><span>ТРУДОВОЕ УПРАВЛЕНИЕ</span><span>ПЕЧАТЬ ✓</span></div>`;
+ }else if(d.k==='vacc'){
+  body=`<div class="db"><div class="fields">
+   ${fld('ИМЯ',d.name,'name')}
+   ${fld('ПРИВИВКИ',d.list.join(', '),'vacc',`data-list="${d.list.join(',')}"`)}
+   ${fld('ДЕЙСТВ. ДО',fmtD(d.exp),'date',`data-iso="${iso(d.exp)}" data-role="expiry"`)}
+  </div></div><div class="df"><span>МЕДСАНЧАСТЬ ГРАНИЦЫ</span></div>`;
+ }else{
+  body=`<div class="db"><div class="fields">
+   ${fld('ИМЯ',d.name,'name')}
+   ${fld('СТРАНЫ',d.countries.join(', '),'diplo',`data-list="${d.countries.join(',')}"`)}
+  </div></div><div class="df"><span>ДИПЛОМАТИЧЕСКИЙ КОРПУС</span><span>ПЕЧАТЬ ✓</span></div>`;
+ }
+ return `<div class="doc" data-k="${d.k}" style="width:${m.w}px">${head}${body}<div class="stamp-slot"></div></div>`}
+
+function renderDocs(t){
+ const today=dayDate(A.day);
+ el('cal-m').textContent=MON[today.getUTCMonth()];
+ el('cal-d').textContent=today.getUTCDate();
+ el('cal-y').textContent=today.getUTCFullYear();
+ el('calendar').dataset.val=iso(today);
+ const box=el('docs');box.innerHTML=t.docs.map(d=>docHTML(d,today)).join('');
+ layoutDocs();
+ Snd.paper();
+}
+function layoutDocs(){
+ const desk=el('desk'),ds=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds'))||1;
+ const W=desk.clientWidth;let x=14,y=14,maxB=0;
+ [...el('docs').children].forEach((d,i)=>{
+  const w=d.offsetWidth*ds,h=d.offsetHeight*ds;
+  if(x+w>W-8&&i>0){x=14;y+=Math.min(130,h*.62)}
+  d.style.transform=`scale(${ds})`;
+  d.style.left=Math.round(x)+'px';d.style.top=Math.round(y)+'px';d.style.zIndex=String(10+i);
+  maxB=Math.max(maxB,y+h);
+  x+=Math.min(300,w*.72);y+=16;
+ });
+ el('docs').style.minHeight=Math.max(desk.clientHeight,maxB+18)+'px';
+}
+
+/* ================= сверка ================= */
+function clearSel(){document.querySelectorAll('.sel,.good,.bad').forEach(n=>{if(n.id==='h-track')return;n.classList.remove('sel','good','bad')})}
+function resetCmp(){A.cmp={a:null,b:null};clearSel();paintCmp()}
+function paintCmp(){
+ const a=A.cmp.a,b=A.cmp.b;
+ const sa=el('slot-a'),sb=el('slot-b');
+ sa.className='slot'+(a?' filled':'');sb.className='slot'+(b?' filled':'');
+ sa.querySelector('.l').textContent=a?a.label:'поле не выбрано';
+ sa.querySelector('.v').textContent=a?a.text:'—';
+ sb.querySelector('.l').textContent=b?b.label:'второе поле';
+ sb.querySelector('.v').textContent=b?b.text:'—';
+ const r=el('cmp-res');
+ if(!a){r.className='cmp-res';r.textContent='Кликните поле документа, затем второе — для сверки.'}
+ else if(!b){r.className='cmp-res';r.textContent='Выбрано: '+a.label+'. Теперь кликните второе поле.'}
+}
+function cmpInfo(node){
+ const cmp=node.dataset.cmp;
+ let text=node.dataset.val||'';
+ if(node.classList.contains('fld'))text=node.querySelector('span').textContent;
+ if(cmp==='photo')text='фотоснимок #'+node.dataset.val;
+ if(cmp==='today')text=el('cal-d').textContent+'.'+String(dayDate(A.day).getUTCMonth()+1).padStart(2,'0')+'.'+dayDate(A.day).getUTCFullYear();
+ return {node,cmp,val:node.dataset.val||'',label:node.dataset.label||'поле',text,
+  iso:node.dataset.iso,role:node.dataset.role,owner:node.dataset.owner,list:node.dataset.list}
+}
+function mark(node,cls){node.classList.remove('sel');node.classList.add(cls)}
+function resolveCmp(a,b){
+ const r=el('cmp-res');let ok=null,msg='';
+ if(a.cmp==='name'&&b.cmp==='name'){ok=a.val===b.val;msg=ok?'Имена совпадают.':'ИМЕНА НЕ СОВПАДАЮТ: '+a.text+' / '+b.text}
+ else if(a.cmp==='dob'&&b.cmp==='dob'){ok=a.val===b.val;msg=ok?'Даты рождения совпадают.':'ДАТЫ РОЖДЕНИЯ РАЗНЫЕ'}
+ else if(a.cmp==='photo'&&b.cmp==='photo'){ok=a.val===b.val;msg=ok?'Фотографии совпадают — это один человек.':'ЛИЦО НЕ СОВПАДАЕТ С ФОТО'}
+ else if((a.cmp==='date'&&b.cmp==='today')||(a.cmp==='today'&&b.cmp==='date')){
+  const d=a.cmp==='date'?a:b,t=a.cmp==='today'?a:b;
+  ok=d.iso>=t.val;msg=ok?'Документ действителен на сегодня.':'ДОКУМЕНТ ПРОСРОЧЕН'}
+ else if(a.cmp==='city'&&b.cmp==='country'){const c=COUNTRIES.find(x=>x.n===b.val);ok=!!c&&c.cities.includes(a.val)&&b.val===a.owner;
+  msg=ok?'Город принадлежит стране паспорта.':'ГОРОД НЕ ИЗ СТРАНЫ ПАСПОРТА'}
+ else if(a.cmp==='country'&&b.cmp==='city'){return resolveCmp(b,a)}
+ else if(a.cmp==='city'&&b.cmp==='refcountry'){const c=COUNTRIES.find(x=>x.n===b.val);ok=!!c&&c.cities.includes(a.val);
+  msg=ok?('Город '+a.val+' есть в списке: '+b.val):('Города '+a.val+' нет в стране '+b.val)}
+ else if(a.cmp==='refcountry'&&b.cmp==='city'){return resolveCmp(b,a)}
+ else if(a.cmp==='vacc'){ok=(a.list||'').split(',').includes('ПОЛИО');msg=ok?'Отметка «ПОЛИО» присутствует.':'НЕТ ОТМЕТКИ «ПОЛИО»'}
+ else if(a.cmp==='diplo'){ok=(a.list||'').split(',').includes('АРСТОЦКА');msg=ok?'Арстоцка указана в аккредитации.':'АРСТОЦКИ НЕТ В АККРЕДИТАЦИИ'}
+ else if(a.cmp==='seal'){ok=a.val==='yes';msg=ok?'Печать министерства на месте.':'ПЕЧАТЬ МИНИСТЕРСТВА ОТСУТСТВУЕТ'}
+ else{ok=null;msg='Эти поля нельзя сравнить напрямую.'}
+ if(ok===null){r.className='cmp-res';r.textContent=msg;Snd.tone(300,.06,'sine',.07);return}
+ r.className='cmp-res '+(ok?'good':'bad');r.textContent=msg;
+ mark(a.node,ok?'good':'bad');if(b&&b.node!==a.node)mark(b.node,ok?'good':'bad');
+ if(ok){Snd.tone(700,.07,'triangle',.1)}else{Snd.tone(220,.14,'square',.12,-60);logAdd('Нарушение: '+msg,'bad')}
+}
+function onCmpClick(node){
+ if(!A.cur||A.busy||A.screen!=='shift')return;
+ if(Date.now()-A.suppress<220)return;
+ const info=cmpInfo(node);
+ if(['seal','vacc','diplo'].includes(info.cmp)){
+  A.cmp={a:info,b:null};clearSel();mark(node,'sel');paintCmp();resolveCmp(info,null);return}
+ if(info.cmp==='purpose'){
+  A.cmp={a:info,b:null};clearSel();mark(node,'sel');paintCmp();
+  const need=A.day>=4&&info.val==='РАБОТА';
+  const r=el('cmp-res');r.className='cmp-res'+(need?' bad':'');
+  r.textContent=need?'Цель «РАБОТА»: требуется разрешение на работу.':'Цель въезда: '+info.val;
+  Snd.pick();return}
+ if(!A.cmp.a){A.cmp.a=info;clearSel();mark(node,'sel');paintCmp();Snd.pick();return}
+ if(A.cmp.a.node===node){resetCmp();Snd.tone(400,.05,'sine',.06);return}
+ A.cmp.b=info;paintCmp();resolveCmp(A.cmp.a,A.cmp.b);
+}
+
+/* ================= журнал / тосты ================= */
+function logAdd(text,cls){
+ const t=el('h-clock').textContent;
+ A.log.unshift({t,text,cls:cls||''});A.log=A.log.slice(0,40);
+ el('log').innerHTML=A.log.slice(0,14).map(l=>`<div><span class="t">${l.t}</span> <span class="${l.cls}">${l.text}</span></div>`).join('');
+}
+function toast(msg,cls){
+ const box=el('toasts');if(box.children.length>2)box.firstChild.remove();
+ const t=document.createElement('div');t.className='toast '+(cls||'');t.textContent=msg;box.appendChild(t);
+ setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),250)},2400);
+}
+function flash(ok){const f=el('flash');f.className='fx flash'+(ok?' ok':'');requestAnimationFrame(()=>f.classList.add('on'));setTimeout(()=>f.classList.remove('on'),160)}
+function shake(){el('app').classList.add('shake');setTimeout(()=>el('app').classList.remove('shake'),330)}
+
+/* ================= HUD ================= */
+function updHUD(){
+ el('h-day').textContent=A.day+'/7';
+ el('h-money').textContent=money(A.money);
+ el('h-cit').textContent=A.cit;
+ el('h-queue').textContent=Math.min(A.idx,A.queue.length)+'/'+A.queue.length;
+ const p=clamp(A.shift.t/A.shift.dur,0,1);
+ el('h-fill').style.width=(p*100)+'%';
+ el('h-track').classList.toggle('low',p>.8);
+ const mins=360+Math.floor(p*720);
+ el('h-clock').textContent=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
+ const rem=Math.max(0,A.queue.length-A.idx);
+ el('queue').innerHTML=Array.from({length:Math.min(rem,7)},(_,i)=>`<div class="q" style="animation-delay:${i*.3}s"></div>`).join('');
+}
+function setActions(){
+ const on=A.screen==='shift'&&!!A.cur&&!A.busy&&!A.paused;
+ el('a-approve').disabled=!on;el('a-deny').disabled=!on;
+ el('a-ask').disabled=!on||A.asked;
+ el('a-next').disabled=!(A.screen==='shift'&&!A.cur&&!A.busy&&A.shift.active);
+}
+
+/* ================= справочник ================= */
+function renderPanel(){
+ const body=el('panelbody');
+ el('tab-wanted').disabled=A.day<7;
+ if(A.tab==='wanted'&&A.day<7)A.tab='rules';
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===A.tab));
+ if(A.tab==='rules'){
+  const rs=activeRules(A.day);
+  body.innerHTML=rs.map((r,i)=>`<div class="rule ${r.f===A.day?'new':''}"><span class="n">${String(i+1).padStart(2,'0')}</span><div>${r.f===A.day?'<span class="tag">НОВОЕ СЕГОДНЯ</span>':''}${r.x}</div></div>`).join('')
+   +`<div class="note">Сверка: кликните поле документа, затем второе поле, фото, календарь или строку справочника. Просрочку проверяйте кликом по дате, затем по календарю на столе.</div>`;
+ }else if(A.tab==='countries'){
+  body.innerHTML=COUNTRIES.map(c=>`<div class="ctry"><div class="ch" data-cmp="refcountry" data-val="${c.n}" data-label="Справочник: ${c.n}"><span class="sw" style="background:${c.c}"></span>${c.n}</div><div class="cs">${c.cities.join(' · ')}</div></div>`).join('')
+   +`<div class="note">Кликните город выдачи в паспорте, затем страну здесь — справочник подтвердит принадлежность города.</div>`;
+ }else{
+  body.innerHTML=(A.wanted.length?A.wanted.map(w=>`<div class="wanted"><div class="wp" data-cmp="photo" data-val="${w.seed}" data-label="Розыск: фото">${faceSVG(w.seed)}</div><div><div class="wn" data-cmp="name" data-val="${w.name}" data-label="Розыск: имя" style="cursor:pointer">${w.name}</div><div class="wd">РАЗЫСКИВАЕТСЯ · ОТКАЗ</div></div></div>`).join(''):'<div class="note">Список розыска появится с 7-го дня.</div>')
+   +`<div class="note">Сверьте имя или фото путешественника с карточкой розыска.</div>`;
+ }
+}
+
+/* ================= смена ================= */
+function show(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ if(id)el(id).classList.add('active');
+}
+function startGame(){
+ clearTimers();Snd.init();Snd.resume();
+ Object.assign(A,{day:1,money:0,cit:0,warnUsed:0,correct:0,wrong:0,totalCorrect:0,totalProcessed:0,
+  family:[{n:'Жена',s:'ok',sd:0},{n:'Сын',s:'ok',sd:0},{n:'Мать',s:'ok',sd:0},{n:'Дядя',s:'ok',sd:0}],
+  rentStrike:0,log:[],cur:null,busy:false,paused:false,wanted:[]});
+ el('log').innerHTML='';el('citations').innerHTML='';
+ brief();
+}
+function brief(){
+ A.screen='brief';show('scr-brief');
+ const d=dayDate(A.day),df=DIFF[A.diff];
+ el('brief-date').textContent=fmtD(d);
+ el('brief-title').textContent='ДЕНЬ '+A.day;
+ el('brief-lead').textContent=A.day===1
+  ?'Первый день службы. Граница открыта впервые за шесть лет. Проверяйте гражданство и срок паспорта.'
+  :'Директивы обновлены. Нарушения караются предупреждением, затем штрафом. Семья ждёт зарплату.';
+ const nr=newRules(A.day);
+ el('brief-new').innerHTML=nr.length?nr.map((r,i)=>`<div class="newrule"><span class="b">${String(i+1).padStart(2,'0')}</span><div>${r.x}</div></div>`).join(''):'<div class="newrule"><span class="b">—</span><div>Новых директив нет. Действуют прежние правила.</div></div>';
+ const count=7+A.day;
+ el('brief-terms').innerHTML=`
+  <tr><td>Ожидаемая очередь</td><td>${count} чел.</td></tr>
+  <tr><td>Длительность смены</td><td>${Math.round(df.time+A.day*df.perDay)} сек</td></tr>
+  <tr><td>Оплата за верное решение</td><td class="plus">+${df.pay}</td></tr>
+  <tr><td>Штраф после ${df.warn} предупр.</td><td class="minus">−${df.fine}</td></tr>
+  <tr><td>Действующих директив</td><td>${activeRules(A.day).length}</td></tr>`;
+ renderPanel();updHUD();
+}
+function startShift(){
+ const df=DIFF[A.diff];
+ A.screen='shift';show(null);
+ A.queue=[];A.idx=0;A.warnUsed=0;A.dayEarn=0;A.dayFine=0;A.dayProcessed=0;A.dayCorrect=0;
+ A.shift={t:0,dur:Math.round(df.time+A.day*df.perDay),active:true};
+ A.paused=false;A.cur=null;A.busy=false;
+ if(A.day>=7&&!A.wanted.length){
+  A.wanted=Array.from({length:3},()=>({name:genName(Math.random()<.5?'М':'Ж'),seed:ri(1,999999)}));
+ }
+ const count=7+A.day;
+ for(let i=0;i<count;i++)A.queue.push(makeTraveler(A.day,df,A.wanted));
+ el('docs').innerHTML='';resetCmp();renderPanel();updHUD();
+ logAdd('Смена открыта. Директив: '+activeRules(A.day).length,'inf');
+ Snd.shutter();
+ later(callNext,600);
+ setActions();
+}
+function callNext(){
+ if(A.screen!=='shift'||!A.shift.active)return;
+ if(A.idx>=A.queue.length){endDay('queue');return}
+ const t=A.queue[A.idx];A.idx++;
+ A.cur=t;A.busy=false;A.asked=false;
+ resetCmp();
+ el('trav-por').innerHTML=faceSVG(t.p.seed);
+ el('trav-por').dataset.val=String(t.p.seed);
+ el('trav-name').textContent=t.p.name;
+ el('trav-country').textContent=t.p.country.n+' · '+t.p.purpose;
+ el('trav-speech').className='speech';
+ el('trav-speech').textContent=t.greet;
+ el('trav-state').textContent='НА ПРОВЕРКЕ';
+ renderDocs(t);
+ logAdd('Прибыл: '+t.p.name+' ('+t.p.country.n+')','inf');
+ Snd.bell();updHUD();setActions();
+}
+function verdict(ok,text){
+ const v=el('verdict');
+ v.innerHTML=`<div class="vcard ${ok?'':'bad'}">${ok?'ВЕРНО':'ОШИБКА'}</div>${text?`<div class="vreason">${text}</div>`:''}`;
+ later(()=>{v.innerHTML=''},1900);
+}
+function citation(reason,fine){
+ const box=el('citations');if(box.children.length>1)box.firstChild.remove();
+ const c=document.createElement('div');c.className='cit';
+ c.innerHTML=`<b>${fine?'ВЗЫСКАНИЕ':'ПРЕДУПРЕЖДЕНИЕ'}</b><div class="cr">Нарушение директивы: ${reason}</div>${fine?`<div class="fine">ШТРАФ −${fine} КР.</div>`:'<div class="cr" style="margin-top:4px">Следующая ошибка — штраф.</div>'}`;
+ box.appendChild(c);Snd.cit();
+ setTimeout(()=>{c.classList.add('out');setTimeout(()=>c.remove(),350)},3400);
+}
+function stampAnim(type){
+ const doc=el('docs').querySelector('.doc[data-k="passport"]');
+ if(!doc)return;
+ const desk=el('desk'),dr=doc.getBoundingClientRect(),kr=desk.getBoundingClientRect();
+ const ds=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds'))||1;
+ const cx=dr.left-kr.left+desk.scrollLeft+dr.width*.62;
+ const cy=dr.top-kr.top+desk.scrollTop+dr.height*.62;
+ const st=document.createElement('div');
+ st.className='stamper'+(type==='approve'?' ok':'');
+ st.style.left=(cx-43)+'px';st.style.top=(cy-70)+'px';
+ st.innerHTML='<div class="handle"></div><div class="base"></div><div class="pad"></div>';
+ desk.appendChild(st);
+ later(()=>{
+  const slot=doc.querySelector('.stamp-slot');
+  if(slot){const ink=document.createElement('div');ink.className='ink '+type;
+   ink.innerHTML=`<b>${type==='approve'?'ОДОБРЕНО':'ОТКАЗ'}</b><i>ПОСТ №7 · ${fmtD(dayDate(A.day))}</i>`;slot.appendChild(ink)}
+  Snd.stamp();shake();
+  const col=type==='approve'?'#2f6b23':'#9c2b1c';
+  for(let i=0;i<9;i++){const s=document.createElement('div');s.className='splat';
+   s.style.background=col;s.style.left=(cx+rnd(-30,30))+'px';s.style.top=(cy+rnd(-16,16))+'px';
+   s.style.setProperty('--dx',rnd(-40,40)+'px');s.style.setProperty('--dy',rnd(-30,30)+'px');
+   desk.appendChild(s);setTimeout(()=>s.remove(),520)}
+ },170);
+ later(()=>st.remove(),460);
+}
+function decide(action){
+ if(A.screen!=='shift'||!A.cur||A.busy||A.paused)return;
+ A.busy=true;setActions();
+ const t=A.cur,df=DIFF[A.diff];
+ const ok=action===t.should;
+ stampAnim(action);
+ A.dayProcessed++;A.totalProcessed++;
+ later(()=>{
+  if(ok){
+   A.dayCorrect++;A.totalCorrect++;A.money+=df.pay;A.dayEarn+=df.pay;
+   verdict(true,'Решение верное · +'+df.pay+' кр.');
+   flash(true);Snd.good();
+   el('trav-speech').textContent=action==='approve'?pick(['Спасибо, инспектор.','Слава Арстоцке!','Наконец-то.']):pick(['Но почему?!','Я вернусь с бумагами...','Это ошибка!']);
+   logAdd((action==='approve'?'Въезд разрешён':'Отказано')+' — верно (+'+df.pay+')','ok');
+  }else{
+   A.wrong++;
+   const reason=t.bad?REASON[t.bad]:'Нарушений не было — требовалось одобрение';
+   let fine=0;
+   if(A.warnUsed<df.warn){A.warnUsed++;citation(reason,0)}
+   else{fine=df.fine;A.money-=fine;A.dayFine+=fine;A.cit++;citation(reason,fine)}
+   verdict(false,(t.should==='deny'?'Требовался ОТКАЗ: ':'Требовалось ОДОБРЕНИЕ. ')+reason);
+   flash(false);Snd.bad();
+   el('trav-speech').textContent=action==='approve'?'Ха. Зря вы это сделали.':'Вы серьёзно?..';
+   logAdd('ОШИБКА: '+reason+(fine?' (−'+fine+')':' (предупреждение)'),'bad');
+  }
+  updHUD();
+ },240);
+ later(()=>{
+  [...el('docs').children].forEach(d=>d.classList.add('out'));
+  el('trav-state').textContent='СВОБОДНО';
+ },1350);
+ later(()=>{
+  el('docs').innerHTML='';A.cur=null;A.busy=false;resetCmp();
+  el('trav-name').textContent='—';el('trav-country').textContent='ожидаем прибытия';
+  el('trav-por').innerHTML='';el('trav-speech').textContent='Окно свободно. Следующий!';
+  setActions();
+  if(A.shift.active&&A.idx<A.queue.length)later(callNext,420);
+  else if(A.shift.active)endDay('queue');
+ },1650);
+}
+function interrogate(){
+ if(!A.cur||A.busy||A.asked||A.screen!=='shift')return;
+ A.asked=true;A.shift.t=Math.min(A.shift.dur,A.shift.t+8);
+ const t=A.cur;
+ el('trav-speech').className='speech hintline';
+ el('trav-speech').textContent=t.bad?(HINT[t.bad]||'Я... не знаю, что не так.'):pick(['Все бумаги в порядке, сэр.','Проверяйте, мне скрывать нечего.','Я законопослушный гражданин.']);
+ logAdd('Допрос (−8 сек смены)','wr');
+ Snd.tone(420,.1,'sine',.1,120);
+ setActions();updHUD();
+}
+function endDay(reason){
+ if(!A.shift.active)return;
+ A.shift.active=false;clearTimers();
+ A.cur=null;A.busy=false;el('docs').innerHTML='';resetCmp();
+ el('trav-state').textContent='ЗАКРЫТО';el('trav-por').innerHTML='';
+ el('trav-name').textContent='—';el('trav-country').textContent='смена окончена';
+ el('trav-speech').textContent=reason==='time'?'Рабочий день окончен. Пост закрыт.':'Очередь исчерпана. Пост закрыт.';
+ el('verdict').innerHTML='';
+ Snd.shutter();setActions();updHUD();
+ logAdd('Смена закрыта: '+A.dayProcessed+' чел., ошибок '+A.dayFine,'inf');
+ later(report,700);
+}
+
+/* ================= отчёт ================= */
+function report(){
+ A.screen='report';show('scr-report');
+ const df=DIFF[A.diff],d=dayDate(A.day);
+ el('rep-date').textContent=fmtD(d);
+ el('rep-title').textContent='ДЕНЬ '+A.day+' ЗАКРЫТ';
+ const acc=A.dayProcessed?Math.round(A.dayCorrect/A.dayProcessed*100):0;
+ el('rep-rows').innerHTML=`
+  <tr><td>Обработано путешественников</td><td>${A.dayProcessed}</td></tr>
+  <tr><td>Верных решений</td><td class="plus">${A.dayCorrect} (${acc}%)</td></tr>
+  <tr><td>Ошибок</td><td class="minus">${A.dayProcessed-A.dayCorrect}</td></tr>
+  <tr><td>Заработок</td><td class="plus">+${A.dayEarn}</td></tr>
+  <tr><td>Штрафы</td><td class="minus">−${A.dayFine}</td></tr>
+  <tr class="total"><td>НА СЧЕТУ</td><td>${money(A.money)}</td></tr>`;
+ A.paid={};
+ const sick=A.family.some(f=>f.s==='sick');
+ EXPENSES.forEach(e=>{if(e.sick&&!sick)return;A.paid[e.id]=A.money>=e.cost});
+ renderExpenses();renderFamily();
+ el('btn-nextday').textContent=A.day>=7?'ЗАВЕРШИТЬ СЛУЖБУ':'СЛЕДУЮЩИЙ ДЕНЬ';
+}
+function expTotal(){return EXPENSES.reduce((s,e)=>s+(A.paid[e.id]?e.cost:0),0)}
+function renderExpenses(){
+ const sick=A.family.some(f=>f.s==='sick');
+ const list=EXPENSES.filter(e=>!e.sick||sick);
+ el('exp-list').innerHTML=list.map(e=>{
+  const on=!!A.paid[e.id];
+  const afford=A.money-expTotal()+(on?e.cost:0)>=e.cost;
+  return `<div class="exp ${on?'on':'off'} ${!on&&!afford?'locked':''}" data-exp="${e.id}"><div class="tick">✓</div><div class="en">${e.n}<i>${e.d}</i></div><div class="ec">−${e.cost}</div></div>`}).join('');
+ const bal=A.money-expTotal();
+ el('rep-balance').textContent=money(bal);
+ el('rep-balance').className=bal<0?'minus':'';
+ const warns=[];
+ if(!A.paid.rent)warns.push('Аренда не оплачена'+(A.rentStrike?' — второй долг означает выселение.':'.'));
+ if(!A.paid.food)warns.push('Семья останется голодной.');
+ if(!A.paid.heat)warns.push('В квартире будет холодно — кто-то заболеет.');
+ if(sick&&!A.paid.med)warns.push('Больные останутся без лекарств. Два дня болезни — смерть.');
+ el('rep-warn').textContent=warns.join(' ');
+}
+const ST_NAME={ok:'здоров',hungry:'голоден',sick:'болен'};
+function renderFamily(){
+ el('fam-list').innerHTML=A.family.map(f=>`<div class="fmem ${f.s}"><span class="dot"></span>${f.n}<span class="st">${ST_NAME[f.s]}${f.s==='sick'&&f.sd?' · '+f.sd+' дн.':''}</span></div>`).join('');
+}
+function applyExpenses(){
+ A.money-=expTotal();
+ if(A.paid.rent)A.rentStrike=0;else A.rentStrike++;
+ if(A.paid.food)A.family.forEach(f=>{if(f.s==='hungry')f.s='ok'});
+ else A.family.forEach(f=>{if(f.s==='ok')f.s='hungry';else if(f.s==='hungry')f.s='sick'});
+ if(!A.paid.heat){const cand=A.family.filter(f=>f.s!=='sick');if(cand.length)pick(cand).s='sick'}
+ if(A.paid.med)A.family.forEach(f=>{if(f.s==='sick'){f.s='ok';f.sd=0}});
+ A.family.forEach(f=>{if(f.s==='sick')f.sd++;else f.sd=0});
+}
+function nextDay(){
+ applyExpenses();
+ const dead=A.family.find(f=>f.s==='sick'&&f.sd>=2);
+ if(dead){finish('family','СМЕРТЬ В СЕМЬЕ',dead.n+' не пережил болезнь. Врач был нужен вчера, а денег не нашлось. Вы больше не можете стоять у окна.');return}
+ if(A.rentStrike>=2){finish('evict','ВЫСЕЛЕНИЕ','Два дня долга за жильё. Управляющий опечатал дверь. Инспектор без адреса — инспектор без работы.');return}
+ if(A.cit>=10){finish('fired','УВОЛЬНЕНИЕ','Десять взысканий. Министерство не прощает столько ошибок. Печать изъята, пропуск аннулирован.');return}
+ if(A.day>=7){finish('win','СЛУЖБА ОКОНЧЕНА','Семь дней на посту №7. Через ваши руки прошли десятки судеб, и семья дожила до весны. Министерство отмечает вашу службу — и переводит на пост подальше от границы.');return}
+ A.day++;brief();
+}
+function finish(kind,stamp,text){
+ A.screen='end';show('scr-end');clearTimers();A.shift.active=false;
+ const acc=A.totalProcessed?Math.round(A.totalCorrect/A.totalProcessed*100):0;
+ const score=Math.max(0,A.totalCorrect*10+Math.max(0,money(A.money))+(A.day-1)*30+(kind==='win'?250:0));
+ el('end-date').textContent=fmtD(dayDate(A.day));
+ el('end-stamp').textContent=stamp;
+ el('end-stamp').className='endstamp'+(kind==='win'?' good':'');
+ el('end-title').textContent=kind==='win'?'ВЫ ВЫДЕРЖАЛИ':'ДЕЛО ЗАКРЫТО';
+ el('end-text').textContent=text;
+ el('end-stats').innerHTML=`
+  <div class="stat"><b>${A.day}</b><span>ДНЕЙ СЛУЖБЫ</span></div>
+  <div class="stat"><b>${A.totalProcessed}</b><span>ПРОВЕРЕНО</span></div>
+  <div class="stat"><b>${acc}%</b><span>ТОЧНОСТЬ</span></div>
+  <div class="stat"><b>${A.cit}</b><span>ВЗЫСКАНИЙ</span></div>`;
+ el('end-score').textContent=score;
+ if(score>A.best){A.best=score;localStorage.setItem('sp.post7.best',String(score))}
+ el('end-best').textContent=A.best;el('menu-best').textContent=A.best;
+ send('score',{score});
+ if(kind==='win')Snd.win();else Snd.lose();
+}
+
+/* ================= пауза / меню ================= */
+function pause(on){
+ if(A.screen!=='shift')return;
+ A.paused=on===undefined?!A.paused:on;
+ if(A.paused){A.screen='pause';show('scr-pause');el('pause-info').textContent='День '+A.day+' · обработано '+A.dayProcessed+' · кредиты '+money(A.money)}
+ else{A.screen='shift';show(null)}
+ setActions();
+}
+function toMenu(){
+ clearTimers();A.screen='menu';A.shift.active=false;A.paused=false;A.cur=null;A.busy=false;
+ el('docs').innerHTML='';el('citations').innerHTML='';el('verdict').innerHTML='';
+ el('menu-best').textContent=A.best;
+ show('scr-menu');setActions();
+}
+
+/* ================= снег + цикл ================= */
+const snowCv=el('snow'),sctx=snowCv.getContext('2d');
+let flakes=[],sw=0,sh=0;
+function sizeSnow(){
+ const r=snowCv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+ sw=Math.max(1,r.width);sh=Math.max(1,r.height);
+ snowCv.width=sw*d;snowCv.height=sh*d;sctx.setTransform(d,0,0,d,0,0);
+ flakes=Array.from({length:52},()=>({x:Math.random()*sw,y:Math.random()*sh,r:rnd(.7,2.1),v:rnd(8,26),d:Math.random()*6.28}));
+}
+let last=0;
+function loop(t){
+ const dt=Math.min(.05,(t-last)/1000||.016);last=t;
+ sctx.clearRect(0,0,sw,sh);
+ sctx.fillStyle='rgba(235,238,225,.75)';
+ for(const f of flakes){
+  f.d+=dt*1.4;f.y+=f.v*dt;f.x+=Math.sin(f.d)*10*dt;
+  if(f.y>sh+3){f.y=-3;f.x=Math.random()*sw}
+  if(f.x<-3)f.x=sw+3;if(f.x>sw+3)f.x=-3;
+  sctx.beginPath();sctx.arc(f.x,f.y,f.r,0,6.283);sctx.fill();
+ }
+ if(A.screen==='shift'&&A.shift.active&&!A.paused){
+  A.shift.t+=dt;
+  if(A.shift.t>=A.shift.dur){A.shift.t=A.shift.dur;updHUD();endDay('time')}
+  else updHUD();
+ }
+ requestAnimationFrame(loop);
+}
+
+/* ================= перетаскивание ================= */
+let drag=null;
+el('docs').addEventListener('pointerdown',e=>{
+ const doc=e.target.closest('.doc');if(!doc)return;
+ const ds=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds'))||1;
+ const desk=el('desk'),kr=desk.getBoundingClientRect();
+ doc.style.zIndex=String(++A.z);
+ drag={doc,ds,sx:e.clientX,sy:e.clientY,ox:parseFloat(doc.style.left)||0,oy:parseFloat(doc.style.top)||0,moved:false,
+  w:doc.offsetWidth*ds,h:doc.offsetHeight*ds,maxX:desk.clientWidth,maxY:el('docs').offsetHeight};
+ try{doc.setPointerCapture(e.pointerId)}catch(err){}
+});
+window.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+ if(!drag.moved&&Math.hypot(dx,dy)>5){drag.moved=true;drag.doc.classList.add('drag');Snd.paper()}
+ if(!drag.moved)return;
+ drag.doc.style.left=clamp(drag.ox+dx,0,Math.max(0,drag.maxX-drag.w-6))+'px';
+ drag.doc.style.top=clamp(drag.oy+dy,0,Math.max(0,drag.maxY-drag.h-6))+'px';
+});
+window.addEventListener('pointerup',()=>{
+ if(!drag)return;
+ if(drag.moved)A.suppress=Date.now();
+ drag.doc.classList.remove('drag');drag=null;
+});
+window.addEventListener('pointercancel',()=>{if(drag){drag.doc.classList.remove('drag');drag=null}});
+
+/* ================= обработчики ================= */
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-cmp]');
+ if(c){onCmpClick(c);return}
+ const tab=e.target.closest('.tab');
+ if(tab&&!tab.disabled){A.tab=tab.dataset.tab;renderPanel();Snd.pick();return}
+ const df=e.target.closest('.diff');
+ if(df){A.diff=df.dataset.diff;document.querySelectorAll('.diff').forEach(x=>x.classList.toggle('on',x===df));Snd.pick();return}
+ const ex=e.target.closest('.exp');
+ if(ex){
+  const id=ex.dataset.exp,item=EXPENSES.find(x=>x.id===id);
+  if(A.paid[id]){A.paid[id]=false}
+  else{
+   if(A.money-expTotal()<item.cost){toast('Не хватает кредитов','warn');Snd.tone(180,.12,'square',.1);return}
+   A.paid[id]=true;
+  }
+  renderExpenses();Snd.pick();return}
+});
+el('a-approve').addEventListener('click',()=>decide('approve'));
+el('a-deny').addEventListener('click',()=>decide('deny'));
+el('a-ask').addEventListener('click',interrogate);
+el('a-next').addEventListener('click',()=>{if(!A.cur&&A.shift.active){clearTimers();callNext()}});
+el('cmp-clear').addEventListener('click',()=>{resetCmp();Snd.pick()});
+el('btn-start').addEventListener('click',startGame);
+el('btn-open').addEventListener('click',startShift);
+el('btn-nextday').addEventListener('click',nextDay);
+el('btn-again').addEventListener('click',startGame);
+el('btn-menu').addEventListener('click',toMenu);
+el('btn-menu2').addEventListener('click',toMenu);
+el('btn-resume').addEventListener('click',()=>pause(false));
+el('btn-restart2').addEventListener('click',startGame);
+el('btn-pause').addEventListener('click',()=>{if(A.screen==='shift')pause(true);else if(A.screen==='pause')pause(false)});
+el('btn-restart').addEventListener('click',()=>{if(A.screen==='menu')startGame();else pause(true)});
+el('btn-rules').addEventListener('click',()=>{
+ const p=el('panel'),open=!p.classList.contains('open');
+ p.classList.toggle('open',open);el('scrim').classList.toggle('on',open);renderPanel();
+});
+el('scrim').addEventListener('click',()=>{el('panel').classList.remove('open');el('scrim').classList.remove('on')});
+const SND_ON='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6"/></svg>';
+const SND_OFF='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function paintSound(){const b=el('btn-sound');b.innerHTML=Snd.muted?SND_OFF:SND_ON;b.classList.toggle('on',!Snd.muted);b.setAttribute('aria-pressed',String(!Snd.muted))}
+el('btn-sound').addEventListener('click',()=>{Snd.init();Snd.setMute(!Snd.muted);paintSound();if(!Snd.muted)Snd.bell();toast(Snd.muted?'Звук выключен':'Звук включён')});
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='spotplay:mute'){Snd.init();Snd.setMute(!!e.data.muted);paintSound()}});
+document.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(k==='m'||k==='ь'){Snd.init();Snd.setMute(!Snd.muted);paintSound();return}
+ if(k==='p'||k==='з'||k==='escape'){if(A.screen==='shift')pause(true);else if(A.screen==='pause')pause(false);return}
+ if(k==='r'||k==='к'){if(A.screen!=='menu')pause(true);return}
+ if(A.screen==='brief'&&(k==='enter'||k===' ')){e.preventDefault();startShift();return}
+ if(A.screen==='menu'&&(k==='enter'||k===' ')){e.preventDefault();startGame();return}
+ if(A.screen!=='shift'||A.paused)return;
+ if(k==='a'||k==='ф'){e.preventDefault();decide('approve')}
+ else if(k==='d'||k==='в'){e.preventDefault();decide('deny')}
+ else if(k==='q'||k==='й'){e.preventDefault();interrogate()}
+ else if(k===' '){e.preventDefault();if(!A.cur&&A.shift.active){clearTimers();callNext()}}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&A.screen==='shift')pause(true)});
+window.addEventListener('resize',()=>{sizeSnow();if(A.cur)layoutDocs()});
+document.addEventListener('pointerdown',()=>{Snd.init();Snd.resume()},{once:true});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#docs'))e.preventDefault()});
+/* init */
+el('menu-best').textContent=A.best;
+paintSound();renderPanel();updHUD();sizeSnow();
+new ResizeObserver(sizeSnow).observe(el('snow').parentElement);
+requestAnimationFrame(loop);
+send('ready');
+</script>
+</body>
+</html>
